@@ -4,9 +4,9 @@ paths:
 ---
 # Modern Go idioms
 
-Projects should be on the latest stable Go (see `go-project-guidelines.md`), so all sections normally apply. The headings tell you when a feature arrived: if a module still declares an older `go` directive, bump it as described in `go-project-guidelines.md` before using newer features. Latest release at the time of writing: Go 1.27 (August 2026). Confirm anything you are unsure about with `go doc`.
+Projects should be on the latest stable Go (see `go-project-guidelines.md`), so all sections normally apply. The headings tell you when a feature arrived: if a module still declares an older `go` directive, bump it as described in `go-project-guidelines.md` before using newer features. Latest release at the time of writing: Go 1.27.2 (October 2026). Confirm anything you are unsure about with `go doc`.
 
-## Go 1.19 – 1.20
+## Go 1.18 – 1.20
 - `atomic.Int64`, `atomic.Bool`, `atomic.Pointer[T]` instead of `atomic.AddInt64(&x, 1)` on plain fields.
 - `strings.Cut`, `CutPrefix`, `CutSuffix` (and the `bytes` versions) instead of `Index` plus slicing.
 - `errors.Join`, multiple `%w` in one `fmt.Errorf`, `context.WithCancelCause`.
@@ -57,6 +57,7 @@ Projects should be on the latest stable Go (see `go-project-guidelines.md`), so 
 - Standard-library `uuid` package instead of a third-party UUID package in new code.
 - `strings.CutLast` / `bytes.CutLast` instead of `LastIndex` plus slicing; `url.URL.Clone` / `url.Values.Clone` instead of manual copies.
 - `goroutineleak` pprof profile (`/debug/pprof/goroutineleak`) for hunting leaked goroutines.
+- `httptest.NewTestServer` for an in-memory fake network, the intended way to test HTTP clients under `testing/synctest`.
 
 ## Legacy: replace when you touch the line
 - `interface{}` → `any`
