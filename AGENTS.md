@@ -66,7 +66,7 @@ Create Test-Matrix files (markdown format) in `docs/tests/` for every testfile o
 
 # Go Projects
 
-see [Go Project Guidelines](rules/go-project-guidelines.md)
+ Before any Go work in this environment, read `rules/go-project-guidelines.md` and the files it links, and follow them.
 
 # Dockerfiles
 

@@ -7,11 +7,13 @@ Write Go the way a current Go maintainer would: use the newest language and stan
 1. **Always use the latest stable Go version.** Check with `go version` and update the `go` (and, if present, `toolchain`) directives in `go.mod` accordingly. Never pin to an old version.
 2. **Always use the latest stable golangci-lint version** (see "Tool versions" below).
 3. **Verify, don't recall.** Your training data lags behind Go releases. If you are unsure whether a function, package, flag or tool exists in the installed toolchain, check with `go doc <pkg>` or `go doc <pkg>.<Symbol>` before using it.
-4. **Modernize what you touch.** Use current idioms in all new and edited code (version-gated list: `.claude/rules/go-modern-idioms.md`, loaded automatically when you work on `.go` files). `go fix ./...` runs before every commit and handles mechanical modernization. Don't otherwise refactor unrelated code on the side.
+4. **Modernize what you touch.** Use current idioms in all new and edited code (version-gated list in `./go-modern-idioms.md`; read it before Go work). `go fix ./...` runs before every commit and handles mechanical modernization. Don't otherwise refactor unrelated code on the side.
 5. **Local conventions win.** If a package consistently uses a library or pattern (e.g. `zap`, `testify`, `chi`), follow it there instead of mixing styles. Mention it if you think a migration would pay off, but don't do it unasked.
 6. **Standard library first.** Adding a dependency needs a one-line justification. If the stdlib doesn't cover it, prefer `golang.org/x/...` over obscure third-party packages.
 
 ## Tool versions
+
+Tool installation, flags and version checks are detailed in `./go-tooling.md`; read it before Go work.
 
 ```bash
 # Go: check the installed version, update go.mod / toolchain directives if it is not the latest stable
@@ -44,10 +46,11 @@ go test ./...
 - `govulncheck` findings that have no fixed version yet must be reported to the user, not silently ignored.
 - Never claim a step passed without having run it. If a step cannot run, say which one and why.
 - Also run this checklist before reporting Go work as finished, not only when committing.
+- Testing conventions and the race/shuffle discipline are detailed in `./go-testing.md`; read it before Go work.
 
 ## Design defaults
 
-Architecture, dependency injection, errors, logging, generics and configuration conventions are detailed in `.claude/rules/go-architecture.md` (loaded automatically when you work on `.go` files). The basics:
+Architecture, dependency injection, errors, logging, generics and configuration conventions are detailed in `./go-architecture.md`; read it before Go work. The basics:
 
 - Layout: `cmd/<app>/main.go` for binaries, `internal/` for non-public packages. No `pkg/` directory unless the module is a library that needs one.
 - Accept interfaces, return concrete types. Define small interfaces at the consumer, not the producer.
