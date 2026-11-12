@@ -1,17 +1,13 @@
----
-paths:
-  - "**/*.go"
----
 # Go architecture and code quality
 
-Extends the design defaults in `go-project-guidelines.md`. Existing project conventions win over anything here.
+Extends the design defaults in this skill's `SKILL.md`. Existing project conventions win over anything here.
 
 ## Architecture
 - Prefer Clean / Hexagonal Architecture: business logic in its own package(s), separated from HTTP handlers, database access and external services. The domain does not import transport or storage packages; adapters depend on the domain, never the reverse.
 - Package by domain or feature (`internal/orders`, `internal/billing`), not by technical layer (`models`, `controllers`, `utils`).
 - Ports are small interfaces defined by the consumer (the domain); adapters (`internal/postgres`, `internal/httpapi`, `internal/mailer`) implement them.
 - Scale to the size of the problem. A small service or CLI can be a flat set of a few packages. Do not add layers, interfaces or abstractions speculatively: an interface is justified at a boundary you need to fake or swap, not for every struct.
-- Use Option-Pattern for constructors of structs with many optional fields or more then 3 dependencies.
+- Use Option-Pattern for constructors of structs with many optional fields or more than 3 dependencies.
 
 ## Dependency injection
 - Constructor injection: dependencies are parameters of `NewX(...)` and stored in struct fields. Wire everything by hand in one composition root (`main` or `internal/app`).

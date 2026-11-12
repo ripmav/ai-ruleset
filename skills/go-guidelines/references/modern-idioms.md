@@ -1,10 +1,6 @@
----
-paths:
-  - "**/*.go"
----
 # Modern Go idioms
 
-Projects should be on the latest stable Go (see `go-project-guidelines.md`), so all sections normally apply. The headings tell you when a feature arrived: if a module still declares an older `go` directive, bump it as described in `go-project-guidelines.md` before using newer features. Latest release at the time of writing: Go 1.27.2 (October 2026). Confirm anything you are unsure about with `go doc`.
+Projects should be on the latest stable Go (see the `go-precommit` skill), so all sections normally apply. The headings tell you when a feature arrived: if a module still declares an older `go` directive, bump it as described in the `go-precommit` skill before using newer features. Latest release at the time of writing: Go 1.27.2 (October 2026). Confirm anything you are unsure about with `go doc`.
 
 ## Go 1.18 – 1.20
 - `atomic.Int64`, `atomic.Bool`, `atomic.Pointer[T]` instead of `atomic.AddInt64(&x, 1)` on plain fields.

@@ -1,20 +1,9 @@
----
-paths:
-  - "**/*.go"
-  - "**/go.mod"
-  - "**/go.work"
----
 # Go tooling
 
-The mandatory pre-commit checklist (`go fix`, `gofmt`, `go vet`, `golangci-lint`, `govulncheck`, `go test`) and the "always latest Go / golangci-lint" rules live in `go-project-guidelines.md`. This file covers the rest.
-
-## Testing extras
-- `go test ./...` is the required baseline. For code that touches goroutines, channels or shared state, also run `go test -race ./...`; if `-race` is unavailable (e.g. no cgo), say so instead of silently dropping it.
-- `-shuffle=on` helps surface order dependencies; `-count=1` bypasses the test cache.
+The mandatory pre-commit checklist (`go fix`, `gofmt`, `go vet`, `golangci-lint`, `govulncheck`, `go test`), the tool version commands and the Go version bump procedure live in SKILL.md; the "always latest Go / golangci-lint" rules live in the `go-guidelines` skill. This file covers the rest.
 
 ## Modernizing
 - `go fix ./...` runs before every commit, so mechanical modernization is continuous. Preview with `go fix -diff ./...` if you want to inspect the changes first. The modernizers respect the `go` directive, but always review the resulting diff.
-- After bumping the Go version: `go mod tidy`, run the full pre-commit checklist, and mention the bump in your summary.
 
 ## Modules and dependencies
 - After changing imports or dependencies: `go mod tidy`. Never hand-edit `go.sum`.
