@@ -11,6 +11,8 @@ Follow the project's existing test style and assertion library first. Where the 
 - **Test helpers** call `t.Helper()`. Use `t.TempDir()`, `t.Setenv()` and `t.Cleanup()` instead of manual setup/teardown.
 - **Context:** use `t.Context()` (Go 1.24+) instead of `context.Background()`.
 - **Time and concurrency:** use `testing/synctest` (Go 1.25+) instead of real `time.Sleep` calls or flaky timeouts. From Go 1.27 there is `synctest.Sleep`, and `httptest.NewTestServer` gives an in-memory network that works with synctest.
+- **Test output and files:** `t.Output()` (Go 1.25+) is an `io.Writer` into the test log; `t.ArtifactDir()` (Go 1.26+) is where tests write output files that should be kept with `go test -artifacts`.
+- **Crypto randomness:** crypto APIs ignore passed-in random readers since Go 1.26; use `testing/cryptotest.SetGlobalRandom(t, seed)` for deterministic crypto tests.
 - **Benchmarks:** `for b.Loop() { ... }` (Go 1.24+) instead of `for i := 0; i < b.N; i++`.
 - **Fuzzing:** add `FuzzXxx(f *testing.F)` for parsers, decoders and anything that takes untrusted input.
 - **Comparisons:** `slices.Equal`, `maps.Equal`, `errors.Is`, `errors.As` before reaching for `reflect.DeepEqual`. Use `cmp.Diff` only if `go-cmp` is already a dependency.
