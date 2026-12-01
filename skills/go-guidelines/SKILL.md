@@ -1,6 +1,6 @@
 ---
 name: go-guidelines
-description: Core Go coding conventions - the newest language and standard-library features, standard library first, verify with go doc, local conventions win, design defaults (layout, interfaces, errors, context, zero values), naming conventions, plus references for architecture, dependency injection, logging, generics, configuration, version-gated modern Go idioms and the Effective Go style rules (naming, getters, interface names, control flow, defer, zero values, panics). Use when writing, editing, reviewing or designing Go code, choosing a library versus the standard library for a Go dependency, or deciding on error handling, logging, config, package layout, dependency injection or modern Go idioms by version. Test-specific conventions are in go-testing, the commit gate, tooling and Go version bumps in go-precommit.
+description: Core Go coding conventions - the newest language and standard-library features, standard library first, verify with go doc, local conventions win, design defaults (layout, interfaces, errors, context, zero values), naming conventions, plus references for architecture, dependency injection, logging, generics, configuration, version-gated modern Go idioms and the Go style rules from Effective Go, Go Code Review Comments and the Google/Uber style guides (naming, doc comments, imports, error wrapping, receivers, interfaces, goroutine lifetimes, panics). Use when writing, editing, reviewing or designing Go code, choosing a library versus the standard library for a Go dependency, or deciding on error handling, logging, config, package layout, dependency injection or modern Go idioms by version. Test-specific conventions are in go-testing, the commit gate, tooling and Go version bumps in go-precommit.
 ---
 
 # Go guidelines
@@ -39,4 +39,4 @@ Read all of them before Go work.
 
 - `references/architecture.md` - architecture and package layout, dependency injection, errors, context, logging, generics and configuration.
 - `references/modern-idioms.md` - version-gated modern idioms (Go 1.18 - 1.27) and legacy constructs to replace.
-- `references/effective-go.md` - the still-valid rules from Effective Go (names, control flow, functions, data, interfaces, concurrency, errors) and which of its parts are outdated.
+- `references/effective-go.md` - style rules from Effective Go and its successors (Go Code Review Comments, Go Doc Comments, Google and Uber style guides, Practical Go): names, doc comments, imports, control flow, APIs, data, interfaces, errors, concurrency, global state, test failure messages, and which parts of those guides are outdated.
