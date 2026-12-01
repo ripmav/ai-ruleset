@@ -52,7 +52,7 @@ go test ./...
 
 Read `references/tooling.md` before Go work; it covers:
 
-- modernizing code (`go fix -diff`, modernizers and the `go` directive)
-- changing imports or dependencies, `go mod tidy`, checking or upgrading module versions, developer tools (`tool` directives)
-- performance work (benchmarks, `benchstat`, `pprof`, PGO, goroutine leaks)
+- modernizing code (`go fix -diff`, the modernizer list, `//go:fix inline`, the `stdversion` check and the `go` directive)
+- `go mod init`, the `ignore` directive, changing imports or dependencies, `go mod tidy`, checking or upgrading module versions, developer tools (`tool` directives)
+- performance work (benchmarks, `benchstat`, `pprof`, PGO, goroutine leaks, flight recorder)
 - builds (static binaries, cgo)
