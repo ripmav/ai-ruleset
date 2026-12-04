@@ -15,6 +15,12 @@ One time per clone: `git config core.hooksPath scripts/hooks`. The `post-clone`,
 - Removing a skill from the repo removes the link after merge/pull (cleanup mode).
 - Branch switching never removes links (`no-cleanup` mode) — the skill may live on
   another branch; pi skips broken links without error.
+- A rebase pull (`pull.rebase=true`) fires no sync hook — additions self-heal on the
+  next checkout, removals need a merge or a manual run. On Windows (default
+  `core.fileMode=false`) the hooks are not executable and are silently skipped.
+- A fresh clone's own `post-clone` runs before `core.hooksPath` can be set, so
+  after `git config core.hooksPath scripts/hooks` do one manual run (or any
+  checkout/merge) to install the links.
 - Run it manually any time: `scripts/sync-pi-skills.sh` (arg `no-cleanup` skips
   removals; `PI_SKILLS_DIR=…` targets a different directory).
 

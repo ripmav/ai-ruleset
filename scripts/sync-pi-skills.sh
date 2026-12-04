@@ -39,13 +39,18 @@ for dir in "$REPO_SKILLS"/*/; do
     # -n so a broken symlink-to-dir is repointed, not followed.
     [ "$(readlink "$link")" = "$target" ] || ln -sfn "$target" "$link"
   elif [ -e "$link" ]; then
-    if diff -rq "$link" "$target" >/dev/null 2>&1; then
+    # A "copy" must be a directory; for a regular file, diff -rq (file first,
+    # dir second) compares only against $target/<name> and could match —
+    # never run rm -rf on it.
+    if [ -d "$link" ] && diff -rq "$link" "$target" >/dev/null 2>&1; then
       rm -rf "$link" && ln -s "$target" "$link"
     else
       echo "sync-pi-skills: '$name' differs from the repo copy — kept as copy, review manually" >&2
     fi
   else
-    ln -s "$target" "$link"
+    # -n: a racing second run must repoint an existing symlink, not follow
+    # a symlink-to-dir and write inside the repo worktree.
+    ln -sfn "$target" "$link"
   fi
 done
 
