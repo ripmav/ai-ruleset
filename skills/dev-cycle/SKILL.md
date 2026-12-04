@@ -78,9 +78,14 @@ Tier M runs steps 1–2 plus the one chosen review type; fix rounds work the sam
   collided in the dev-cycle RED test, 2026-12-04).
 - Monitor: `git log --oneline`, `git status --short | wc -l`, session-JSONL tail; done
   when the log holds the final report.
-- Hang: high CPU with no file changes for >10 min → find the stuck child
-  (`ps --ppid <pid>`), usually a hung `cargo test` or filesystem-wide grep → kill it so
-  the agent can continue.
+- **Your own process shows up on `ps` too.** `ps aux | grep 'pi -p'` matches your own pi
+  process (your brief sits in its command line). A `pi -p` whose brief matches yours is
+  you or your orchestrator — never a duplicate. Check PID lineage before acting.
+- Hang: high CPU with no file changes for >10 min → find the stuck child **of a
+  subagent you launched** (`ps --ppid <pid>`), usually a hung `cargo test` or
+  filesystem-wide grep → kill it so the agent can continue. **Kill only PIDs you
+  recorded at launch (`$!`) or their descendants — never anything else.** If a
+  "duplicate" is not a child you launched, do not kill it; stop and report to the user.
 
 ## Definition of done
 
@@ -121,3 +126,5 @@ gap is structural (no second context), not competence.
 - A completeness review with no binding task definition.
 - Reusing an implementer/reviewer session across rounds or roles.
 - "Self-review" of your own diff standing in for a fresh subagent.
+- Killing a process you did not launch yourself (a `pi -p` whose brief matches yours is
+  yourself or your orchestrator — GREEN-run finding, 2026-12-04).
