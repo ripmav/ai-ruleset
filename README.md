@@ -9,6 +9,7 @@ Rules for AI coding agents.
 
 | Skill           | Use for                                                                                              |
 |-----------------|------------------------------------------------------------------------------------------------------|
+| `dev-cycle`     | All programming tasks (features, fixes, refactors): task sizing, implementer/review cycle with fresh subagents, done-gate. |
 | `go-guidelines` | Writing, editing and designing Go code: ground rules, design defaults, naming, architecture, idioms. |
 | `go-testing`    | Writing, changing and running Go tests.                                                              |
 | `go-precommit`  | Mandatory Go checklist before every commit, Go version bumps, module and tooling upkeep.             |
