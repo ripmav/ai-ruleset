@@ -57,6 +57,10 @@ Test matrix files in `docs/tests/` (one per test file, one per issue): use the `
 - Always use the latest version of a library: when adding or updating a dependency, use the latest stable release — check the current version before pinning, and do not keep an older one without a reason.
 - After a dependency update, run the tests and check whether the new version requires code changes (API changes, renamed symbols, changed behavior). If code changes are required, document them in writing (PR body, plan or roadmap history) and make the changes.
 
+# Coding tasks
+
+- For any programming task (feature, fix, refactor) use the `dev-cycle` skill — before writing implementation code and before declaring the work done or ready for review. It decides the task tier, the review cycle, and the subagent mechanics.
+
 # Go Projects
 
 Use these skills (they are the single source of the Go rules):
