@@ -3,7 +3,26 @@
 Rules for AI coding agents.
 
 - `AGENTS.md` is the always-on core: git workflow, branch naming, attribution, documentation, dependencies. It also tells the agent which skill to use for which task.
-- `skills/<name>/SKILL.md` holds the task-specific rules. A skill is loaded only when its task comes up. To use them, copy or symlink `skills/*` into the skills directory of your agent (for Claude Code: `~/.claude/skills/`). The old `rules/` directory no longer exists: remove it, and any `rules/...` reference, from an already installed copy of `AGENTS.md`.
+- `skills/<name>/SKILL.md` holds the task-specific rules. A skill is loaded only when its task comes up. For pi, `skills/*` is installed as symlinks into `~/.pi/agent/skills/` via the hooks (see below); for other agents, copy or symlink `skills/*` into their skills directory (e.g. Claude Code: `~/.claude/skills/`). The old `rules/` directory no longer exists: remove it, and any `rules/...` reference, from an already installed copy of `AGENTS.md`.
+
+## Pi skills install (symlinks, automatic)
+
+One time per clone: `git config core.hooksPath scripts/hooks`. The `post-clone`,
+`post-merge` and `post-checkout` hooks then sync `skills/*` into
+`~/.pi/agent/skills/` as symlinks — new skills appear automatically.
+
+- A drifted local copy is **never** clobbered: it is kept and a warning is printed.
+- Removing a skill from the repo removes the link after merge/pull (cleanup mode).
+- Branch switching never removes links (`no-cleanup` mode) — the skill may live on
+  another branch; pi skips broken links without error.
+- A rebase pull (`pull.rebase=true`) fires no sync hook — additions self-heal on the
+  next checkout, removals need a merge or a manual run. On Windows (default
+  `core.fileMode=false`) the hooks are not executable and are silently skipped.
+- A fresh clone's own `post-clone` runs before `core.hooksPath` can be set, so
+  after `git config core.hooksPath scripts/hooks` do one manual run (or any
+  checkout/merge) to install the links.
+- Run it manually any time: `scripts/sync-pi-skills.sh` (arg `no-cleanup` skips
+  removals; `PI_SKILLS_DIR=…` targets a different directory).
 
 ## Skills
 

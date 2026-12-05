@@ -1,0 +1,3 @@
+#!/bin/sh
+# Branch switching must not remove links (the skill may live on another branch).
+exec "$(git rev-parse --show-toplevel)/scripts/sync-pi-skills.sh" no-cleanup
