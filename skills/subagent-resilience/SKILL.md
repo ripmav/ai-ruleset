@@ -37,6 +37,8 @@ recipe (launch line, session id, state dir, script) see the `dev-cycle` skill.
 - **Reviewers are always fresh** — a resumed reviewer carries the context that failed.
 - A resume is **not** a new round: it continues the round it belongs to and consumes no
   round budget beyond the resume cap.
+- A **fresh round** means a **new slug or role name** — run identity is per round, and a
+  session is never reused across rounds.
 
 ## Budget and escalation
 
@@ -55,7 +57,8 @@ recipe (launch line, session id, state dir, script) see the `dev-cycle` skill.
 
 ## Kill hygiene
 
-- Kill only PIDs you launched and recorded (the run's pid file, `$!`) or their descendants.
+- Kill only PIDs you launched and recorded: the run's pid file **and its children**
+  (`pkill -P $(cat <role>.pid)` first, so no worker is orphaned) or their descendants.
 - A subagent run whose brief matches yours is you or your orchestrator — never a duplicate.
 - Check lineage (`ps -o pid,ppid,args -p <pid>`) before acting on anything.
 - A "duplicate" that is not your child: do not kill it — stop and report to the user.

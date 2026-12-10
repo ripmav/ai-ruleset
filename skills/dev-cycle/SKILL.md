@@ -77,6 +77,8 @@ failure/resume rules live in the `subagent-resilience` skill.
   the session id is `<slug>-<role>`, so a resume is deterministic.
 - **One role per session.** Never reuse a session for another role or another round —
   fresh means a new context window.
+- A **fresh round** means a **new slug or role name**: the session id is `<slug>-<role>`,
+  and a session is never reused across rounds.
 - **Run subagents sequentially, not in parallel** (two concurrent starts collided in the
   dev-cycle RED test, 2026-12-04).
 - Monitor: `scripts/run-subagent.sh status <slug> <role>` (alive/dead + rc + log tail),
@@ -93,7 +95,8 @@ failure/resume rules live in the `subagent-resilience` skill.
 
 ### Kill hygiene
 
-- Kill only PIDs you launched and recorded (the run's pid file, `$!`) or their descendants.
+- Kill only PIDs you launched and recorded: the run's pid file **and its children**
+  (`pkill -P $(cat <role>.pid)` first, so no worker is orphaned) or their descendants.
 - A subagent run whose brief matches yours is you or your orchestrator — never a duplicate.
 - Check lineage (`ps -o pid,ppid,args -p <pid>`) before acting on anything.
 - A "duplicate" that is not your child: do not kill it — stop and report to the user.
