@@ -17,6 +17,22 @@ every skill from `skills/`. In Claude Code:
 /plugin install ai-ruleset@ai-ruleset
 ```
 
+### Pi — package (npm or git)
+
+Pi can also install the skills as a package instead of the symlink sync —
+use **one** of the two mechanisms per machine (both load every skill twice
+otherwise):
+
+```bash
+pi install git:github.com/ripmav/ai-ruleset   # works today
+pi install npm:@ripmav/ai-ruleset             # after publishing to npm
+```
+
+The root `package.json` (keyword `pi-package`) makes the repo a Pi package;
+`skills/` is discovered by convention, no `pi` manifest needed. The version
+is kept in sync with `.claude-plugin/plugin.json`. Publishing to npm needs
+the `@ripmav` scope — the unscoped name `ai-ruleset` is taken on npm.
+
 ### Pi, OpenCode — skills directory (symlinks, automatic)
 
 One time per clone: `git config core.hooksPath scripts/hooks`. The `post-clone`,
