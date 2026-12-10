@@ -1,0 +1,61 @@
+{
+  "skills": [
+    {
+      "name": "dev-cycle",
+      "version": "b79ac29a5000",
+      "files": [
+        "SKILL.md",
+        "references/briefs/bug-review.md",
+        "references/briefs/completeness-review.md",
+        "references/briefs/fix-round.md",
+        "references/briefs/implementer.md"
+      ]
+    },
+    {
+      "name": "docker-images",
+      "version": "dfec25ce154f",
+      "files": [
+        "SKILL.md"
+      ]
+    },
+    {
+      "name": "go-guidelines",
+      "version": "f95a220aa92d",
+      "files": [
+        "SKILL.md",
+        "references/architecture.md",
+        "references/effective-go.md",
+        "references/modern-idioms.md"
+      ]
+    },
+    {
+      "name": "go-precommit",
+      "version": "55538812fd46",
+      "files": [
+        "SKILL.md",
+        "references/tooling.md"
+      ]
+    },
+    {
+      "name": "go-testing",
+      "version": "9ac2426bdc9c",
+      "files": [
+        "SKILL.md"
+      ]
+    },
+    {
+      "name": "stacked-prs",
+      "version": "832c208b05df",
+      "files": [
+        "SKILL.md"
+      ]
+    },
+    {
+      "name": "test-matrix",
+      "version": "e840930b9c81",
+      "files": [
+        "SKILL.md"
+      ]
+    }
+  ]
+}
