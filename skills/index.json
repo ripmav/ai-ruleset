@@ -2,7 +2,7 @@
   "skills": [
     {
       "name": "dev-cycle",
-      "version": "b79ac29a5000",
+      "version": "51d837a341b8",
       "files": [
         "SKILL.md",
         "references/briefs/bug-review.md",
@@ -46,6 +46,13 @@
     {
       "name": "stacked-prs",
       "version": "832c208b05df",
+      "files": [
+        "SKILL.md"
+      ]
+    },
+    {
+      "name": "subagent-resilience",
+      "version": "8cb5e09cdae2",
       "files": [
         "SKILL.md"
       ]
