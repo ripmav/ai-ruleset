@@ -83,7 +83,8 @@ failure/resume rules live in the `subagent-resilience` skill.
   dev-cycle RED test, 2026-12-04).
 - Monitor: `scripts/run-subagent.sh status <slug> <role>` (alive/dead + rc + log tail),
   plus `git log --oneline` and `git status --short | wc -l`. Done when the log holds the
-  final report; the rc file appears when the run exits.
+  final report — judge by `status` (it resolves a stale rc from a previous attempt), not
+  by the rc file's appearance.
 - Dead run → `scripts/run-subagent.sh resume <slug> <role>` (same session, fixed resume
   prompt). **A resume is not a new round:** it continues the same round, so the round caps
   (fix rounds, "decide from round 4") are not consumed by resumes. The cap stays **2
@@ -94,6 +95,8 @@ failure/resume rules live in the `subagent-resilience` skill.
   → kill it so the agent can continue.
 
 ### Kill hygiene
+
+Four rules (a wrapped bullet is still one rule):
 
 - Kill only PIDs you launched and recorded: the run's pid file **and its children**
   (`pkill -P $(cat <role>.pid)` first, so no worker is orphaned) or their descendants.

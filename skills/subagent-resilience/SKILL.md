@@ -18,7 +18,7 @@ recipe (launch line, session id, state dir, script) see the `dev-cycle` skill.
 |---|---------------|----------|
 | 1 | Transient blip — the harness already retried and the run is still alive | **Verify it retried** (log/retry evidence), then leave it alone. Never rebuild a live run. |
 | 2 | Run dead, session resumable | Resume the same session with the canonical resume prompt. |
-| 3 | Run dead, session unusable (corrupt, no state, resumed run made it worse) | **Fresh restart** in the same role, with an explicit "take over the dirty working tree" note in the brief. |
+| 3 | Run dead, session unusable (corrupt, no state, resumed run made it worse) | **Fresh restart under a new slug or role name** — `start <slug> <role>` reuses session `<slug>-<role>`, so reusing the name would resume the broken session; the brief carries an explicit "take over the dirty working tree" note. |
 | 4 | The orchestrator died while its detached children kept running | Do not launch anything new: `status` the recorded runs, adopt the ones that finished, kill what is orphaned (kill hygiene). |
 | 5 | Adoption by a new orchestrator | Read the durable state (branch, commits, task log, run state dir), re-establish the round you are in, then continue — never restart from zero out of ignorance. |
 
@@ -53,9 +53,13 @@ recipe (launch line, session id, state dir, script) see the `dev-cycle` skill.
   up at the end. A run that is not pushed cannot be resumed or taken over.
 - Briefs and logs live **outside tmpfs** (disk-backed state dir), so a reboot or a dropped
   connection does not destroy the evidence.
+- The log is **appended, never rotated**: it grows across attempts — earlier attempts are
+  evidence for the escalation rules.
 - Record what you launched (pid, session id, exit code). Unrecorded runs are unrecoverable.
 
 ## Kill hygiene
+
+Four rules (a wrapped bullet is still one rule):
 
 - Kill only PIDs you launched and recorded: the run's pid file **and its children**
   (`pkill -P $(cat <role>.pid)` first, so no worker is orphaned) or their descendants.
