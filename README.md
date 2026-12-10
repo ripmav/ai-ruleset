@@ -3,13 +3,26 @@
 Rules for AI coding agents.
 
 - `AGENTS.md` is the always-on core: git workflow, branch naming, attribution, documentation, dependencies. It also tells the agent which skill to use for which task.
-- `skills/<name>/SKILL.md` holds the task-specific rules. A skill is loaded only when its task comes up. For pi, `skills/*` is installed as symlinks into `~/.pi/agent/skills/` via the hooks (see below); for other agents, copy or symlink `skills/*` into their skills directory (e.g. Claude Code: `~/.claude/skills/`). The old `rules/` directory no longer exists: remove it, and any `rules/...` reference, from an already installed copy of `AGENTS.md`.
+- `skills/<name>/SKILL.md` holds the task-specific rules. A skill is loaded only when its task comes up. The skills follow the [Agent Skills specification](https://agentskills.io), so harnesses with skills support can consume `skills/` directly (see Install below). The old `rules/` directory no longer exists: remove it, and any `rules/...` reference, from an already installed copy of `AGENTS.md`.
 
-## Pi skills install (symlinks, automatic)
+## Install
+
+### Claude Code — plugin marketplace
+
+This repo is a Claude Code plugin marketplace: one plugin (`ai-ruleset`) bundling
+every skill from `skills/`. In Claude Code:
+
+```text
+/plugin marketplace add ripmav/ai-ruleset
+/plugin install ai-ruleset@ai-ruleset
+```
+
+### Pi, OpenCode — skills directory (symlinks, automatic)
 
 One time per clone: `git config core.hooksPath scripts/hooks`. The `post-clone`,
 `post-merge` and `post-checkout` hooks then sync `skills/*` into
-`~/.pi/agent/skills/` as symlinks — new skills appear automatically.
+`~/.agents/skills/` as symlinks — the Agent Skills directory that pi and
+opencode both read globally. New skills appear automatically.
 
 - A drifted local copy is **never** clobbered: it is kept and a warning is printed.
 - Removing a skill from the repo removes the link after merge/pull (cleanup mode).
@@ -21,8 +34,21 @@ One time per clone: `git config core.hooksPath scripts/hooks`. The `post-clone`,
 - A fresh clone's own `post-clone` runs before `core.hooksPath` can be set, so
   after `git config core.hooksPath scripts/hooks` do one manual run (or any
   checkout/merge) to install the links.
-- Run it manually any time: `scripts/sync-pi-skills.sh` (arg `no-cleanup` skips
-  removals; `PI_SKILLS_DIR=…` targets a different directory).
+- Run it manually any time: `scripts/sync-skills.sh` (arg `no-cleanup` skips
+  removals). Target other harness directories with `SYNC_SKILLS_TARGETS`
+  (space-separated paths), e.g. `SYNC_SKILLS_TARGETS="$HOME/.claude/skills"`
+  for Claude Code personal skills or
+  `SYNC_SKILLS_TARGETS="$HOME/.config/opencode/skills"` for OpenCode.
+- Older versions synced into `~/.pi/agent/skills/`; a cleanup run removes those
+  legacy links — pi reads both directories, so leftovers would load every
+  skill twice.
+
+### Other harnesses
+
+Any harness reading Agent Skills directories can be pointed at `skills/`
+(copy or symlink the directories). In an OpenCode project you can also add
+the source in `opencode.json`: `"skills": ["path/to/ai-ruleset/skills"]`.
+Harnesses without skills support only get the `AGENTS.md` core rules.
 
 ## Skills
 

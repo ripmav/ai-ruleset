@@ -1,0 +1,16 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-marketplace.json",
+  "name": "ai-ruleset",
+  "description": "Rules and skills for AI coding agents by ripmav.",
+  "owner": {
+    "name": "ripmav"
+  },
+  "plugins": [
+    {
+      "name": "ai-ruleset",
+      "source": "./",
+      "description": "Task-specific rules as Agent Skills: dev cycle, Go guidelines/testing/pre-commit, Docker images, stacked PRs, test matrices.",
+      "keywords": ["skills", "rules", "go", "docker", "agents", "workflow"]
+    }
+  ]
+}
