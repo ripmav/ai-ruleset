@@ -1,0 +1,21 @@
+{
+  "name": "@ripmav/ai-ruleset",
+  "version": "0.1.0",
+  "description": "Task-specific rules for AI coding agents as Agent Skills: dev cycle, Go guidelines/testing/pre-commit, Docker images, stacked PRs, test matrices.",
+  "keywords": [
+    "pi-package",
+    "skills",
+    "rules",
+    "go",
+    "docker",
+    "agents",
+    "workflow"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/ripmav/ai-ruleset.git"
+  },
+  "files": [
+    "skills"
+  ]
+}
