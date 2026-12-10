@@ -43,6 +43,22 @@ opencode both read globally. New skills appear automatically.
   legacy links — pi reads both directories, so leftovers would load every
   skill twice.
 
+### OpenCode — HTTP catalog (central, no install)
+
+An OpenCode project can also load the skills straight from GitHub — no clone,
+updates with every push to `main`. Add to `opencode.json`:
+
+```json
+{
+  "skills": ["https://raw.githubusercontent.com/ripmav/ai-ruleset/main/skills/"]
+}
+```
+
+`skills/index.json` is the catalog index — generated, keep it committed.
+After changing a skill run `scripts/build-catalog.sh` and commit: the
+per-skill `version` is a content hash, so OpenCode refreshes its cache
+automatically.
+
 ### Other harnesses
 
 Any harness reading Agent Skills directories can be pointed at `skills/`
