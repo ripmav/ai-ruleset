@@ -61,6 +61,12 @@ Test matrix files in `docs/tests/` (one per test file, one per issue): use the `
 
 - For any programming task (feature, fix, refactor) use the `dev-cycle` skill — before writing implementation code and before declaring the work done or ready for review. It decides the task tier, the review cycle, and the subagent mechanics.
 
+# Subagent runs
+
+- For launching, monitoring, resuming or cleaning up subagents — and for a subagent that
+  died, hung or lost its connection — use the `subagent-resilience` skill: a drop must cost
+  a resume, never the task. `dev-cycle` holds the pi recipe on top of it.
+
 # Go Projects
 
 Use these skills (they are the single source of the Go rules):

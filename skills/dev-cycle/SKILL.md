@@ -69,23 +69,34 @@ Tier M runs steps 1–2 plus the one chosen review type; fix rounds work the sam
 
 ## Pi subagent mechanics
 
-- Briefs are files: `/tmp/<slug>-<role>.md`. Launch:
-  `cd <worktree> && nohup pi -p "$(cat /tmp/<slug>-<role>.md)" > /tmp/<slug>-<role>.log 2>&1 &`
-  (The log stays empty while the run is active — that is normal buffering.)
+Launch, resume and inspect every run through `scripts/run-subagent.sh`; the generic
+failure/resume rules live in the `subagent-resilience` skill.
+
+- Briefs are files you write, then: `scripts/run-subagent.sh start <slug> <role> <brief>`.
+  State is `<~/.pi/agent/subagent-runs/<slug>/<role>.{md,log,rc,pid}` (disk, not tmpfs);
+  the session id is `<slug>-<role>`, so a resume is deterministic.
 - **One role per session.** Never reuse a session for another role or another round —
   fresh means a new context window.
-- **Run subagents sequentially, not in parallel** (two concurrent `pi -p` starts
-  collided in the dev-cycle RED test, 2026-12-04).
-- Monitor: `git log --oneline`, `git status --short | wc -l`, session-JSONL tail; done
-  when the log holds the final report.
-- **Your own process shows up on `ps` too.** `ps aux | grep 'pi -p'` matches your own pi
-  process (your brief sits in its command line). A `pi -p` whose brief matches yours is
-  you or your orchestrator — never a duplicate. Check PID lineage before acting.
-- Hang: high CPU with no file changes for >10 min → find the stuck child **of a
-  subagent you launched** (`ps --ppid <pid>`), usually a hung `cargo test` or
-  filesystem-wide grep → kill it so the agent can continue. **Kill only PIDs you
-  recorded at launch (`$!`) or their descendants — never anything else.** If a
-  "duplicate" is not a child you launched, do not kill it; stop and report to the user.
+- **Run subagents sequentially, not in parallel** (two concurrent starts collided in the
+  dev-cycle RED test, 2026-12-04).
+- Monitor: `scripts/run-subagent.sh status <slug> <role>` (alive/dead + rc + log tail),
+  plus `git log --oneline` and `git status --short | wc -l`. Done when the log holds the
+  final report; the rc file appears when the run exits.
+- Dead run → `scripts/run-subagent.sh resume <slug> <role>` (same session, fixed resume
+  prompt). **A resume is not a new round:** it continues the same round, so the round caps
+  (fix rounds, "decide from round 4") are not consumed by resumes. The cap stays **2
+  resumes per role per round**, then escalate to the user. Reviewers are never resumed —
+  a dead reviewer is relaunched fresh.
+- Hang: high CPU with no file changes for >10 min → find the stuck child **of a subagent
+  you launched** (`ps --ppid <pid>`), usually a hung `cargo test` or filesystem-wide grep
+  → kill it so the agent can continue.
+
+### Kill hygiene
+
+- Kill only PIDs you launched and recorded (the run's pid file, `$!`) or their descendants.
+- A subagent run whose brief matches yours is you or your orchestrator — never a duplicate.
+- Check lineage (`ps -o pid,ppid,args -p <pid>`) before acting on anything.
+- A "duplicate" that is not your child: do not kill it — stop and report to the user.
 
 ## Definition of done
 
