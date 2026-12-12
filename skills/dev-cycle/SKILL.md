@@ -69,34 +69,65 @@ Tier M runs steps 1–2 plus the one chosen review type; fix rounds work the sam
 
 ## Pi subagent mechanics
 
-Launch, resume and inspect every run through `scripts/run-subagent.sh`; the generic
-failure/resume rules live in the `subagent-resilience` skill.
+Two launch paths. Pick one **before the first launch of a round** and keep the round on
+that path; the generic failure/resume rules live in the `subagent-resilience` skill.
+
+- **Path A — native `subagent` tool** (present when the `@howarewoo/pi-subagents`
+  extension is installed — check the tool list, never assume): supervised runs inside
+  the current session.
+- **Path B — `scripts/run-subagent.sh`** (fallback, always available): when no `subagent`
+  tool is loaded, **or** whenever a run must outlive the current session (long or
+  unattended work — the orchestrator may die). Path A runs die with the session: a run
+  that must survive is Path B even when the tool is present. The extension is optional —
+  never install it just for this skill.
+
+Invariants for **both** paths:
+
+- **One role per run; fresh means a new context window.** Never reuse a run for another
+  role or another round. A **fresh round** is a new run — Path B: a new slug or role name
+  (the session id is `<slug>-<role>`); Path A: a new task.
+- **Run subagents sequentially, not in parallel** (two concurrent starts collided in the
+  dev-cycle RED test, 2026-12-04).
+- **Reviewers are never resumed** — a dead reviewer is relaunched fresh.
+- **Max 2 resumes per role per round**, then escalate to the user. A resume is not a new
+  round: it continues the round it belongs to, so the round caps (fix rounds, "decide
+  from round 4") are not consumed by resumes.
+- Done when the run's **final report** exists — judge by the path's status view below,
+  not by side effects alone; cross-check with `git log --oneline` and
+  `git status --short | wc -l`.
+
+### Path A — native `subagent` tool
+
+- Briefs are files you write; pass the brief as the task and pick the profile:
+  implementer/fixer → `implementation`, reviewer → `review` (read-only is enforced by
+  the profile, not by a promise in the brief).
+- Monitor, steer and stop through the hub: `/subagent-hub` (watch, steer, message),
+  `/subagent-stop <id> <generation>`. A finished or failed task wakes you with its result.
+- Dead or failed task: implementer/fixer → resume per the cap above (the tool's resume
+  action); reviewer → relaunch fresh. Hang: stop the task through the hub, then resume
+  or relaunch fresh.
+- The run dies with this session — no resume exists after the session drops. Recovery is
+  adoption from durable state (subagent-resilience, class 5).
+- Never kill the underlying processes by hand; the hub/stop command is the only stop.
+
+### Path B — `scripts/run-subagent.sh`
 
 - Briefs are files you write, then: `scripts/run-subagent.sh start <slug> <role> <brief>`.
   State is `<~/.pi/agent/subagent-runs/<slug>/<role>.{md,log,rc,pid}` (disk, not tmpfs);
   the session id is `<slug>-<role>`, so a resume is deterministic.
-- **One role per session.** Never reuse a session for another role or another round —
-  fresh means a new context window.
-- A **fresh round** means a **new slug or role name**: the session id is `<slug>-<role>`,
-  and a session is never reused across rounds.
-- **Run subagents sequentially, not in parallel** (two concurrent starts collided in the
-  dev-cycle RED test, 2026-12-04).
-- Monitor: `scripts/run-subagent.sh status <slug> <role>` (alive/dead + rc + log tail),
-  plus `git log --oneline` and `git status --short | wc -l`. Done when the log holds the
-  final report — judge by `status` (it resolves a stale rc from a previous attempt), not
-  by the rc file's appearance.
+- Monitor: `scripts/run-subagent.sh status <slug> <role>` (alive/dead + rc + log tail).
+  Done when the log holds the final report — judge by `status` (it resolves a stale rc
+  from a previous attempt), not by the rc file's appearance.
 - Dead run → `scripts/run-subagent.sh resume <slug> <role>` (same session, fixed resume
-  prompt). **A resume is not a new round:** it continues the same round, so the round caps
-  (fix rounds, "decide from round 4") are not consumed by resumes. The cap stays **2
-  resumes per role per round**, then escalate to the user. Reviewers are never resumed —
-  a dead reviewer is relaunched fresh.
+  prompt), within the cap above.
 - Hang: high CPU with no file changes for >10 min → find the stuck child **of a subagent
   you launched** (`ps --ppid <pid>`), usually a hung `cargo test` or filesystem-wide grep
   → kill it so the agent can continue.
 
-### Kill hygiene
+### Kill hygiene (Path B runs)
 
-Four rules (a wrapped bullet is still one rule):
+In-session runs are never killed by hand — the hub/stop command is the only stop. For
+Path B runs, four rules (a wrapped bullet is still one rule):
 
 - Kill only PIDs you launched and recorded: the run's pid file **and its children**
   (`pkill -P $(cat <role>.pid)` first, so no worker is orphaned) or their descendants.

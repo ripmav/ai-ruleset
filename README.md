@@ -87,7 +87,7 @@ Harnesses without skills support only get the `AGENTS.md` core rules.
 | Skill           | Use for                                                                                              |
 |-----------------|------------------------------------------------------------------------------------------------------|
 | `dev-cycle`     | All programming tasks (features, fixes, refactors): task sizing, implementer/review cycle with fresh subagents, done-gate. |
-| `subagent-resilience` | Subagent runs that must survive drops: failure classes, death detection, resume-vs-restart, budgets, durable state, kill hygiene. |
+| `subagent-resilience` | Subagent runs that must survive drops (detached and in-session): failure classes, death detection, resume-vs-restart, budgets, durable state, kill hygiene. |
 | `go-guidelines` | Writing, editing and designing Go code: ground rules, design defaults, naming, architecture, idioms. |
 | `go-testing`    | Writing, changing and running Go tests.                                                              |
 | `go-precommit`  | Mandatory Go checklist before every commit, Go version bumps, module and tooling upkeep.             |
