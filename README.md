@@ -92,6 +92,8 @@ Harnesses without skills support only get the `AGENTS.md` core rules.
 | `go-testing`    | Writing, changing and running Go tests.                                                              |
 | `go-precommit`  | Mandatory Go checklist before every commit, Go version bumps, module and tooling upkeep.             |
 | `docker-images` | Creating, changing, building and testing Dockerfiles and container images.                           |
-| `stacked-prs`   | Stacked GitHub PRs and fixes on an existing PR. Uses external `gh-stack` skill for CLI mechanics.    |
+| `stacked-prs`   | Stacked GitHub PRs and fixes on an existing PR. CLI mechanics come from the external `gh-stack` gh extension. |
 | `test-matrix`   | Test matrix files in `docs/tests/`, one per test file and one per issue.                             |
 | `writing-skills` | Creating, editing or verifying skills: TDD for process documentation, subagent pressure tests, layout and reference files. |
+
+**External dependencies of a skill.** A skill may reference something outside `skills/` — another skill, a CLI extension, a tool. Never assume it is installed: name it, mark whether it is `REQUIRED`, and give the install pointer plus what to do without it. `writing-skills` inlines the TDD cycle it needs and points at [superpowers](https://github.com/obra/superpowers#installation) only as an optional deep dive; `stacked-prs` works through the REST API when the `gh-stack` extension is missing.

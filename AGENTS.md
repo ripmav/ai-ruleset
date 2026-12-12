@@ -55,6 +55,7 @@ Test matrix files in `docs/tests/` (one per test file, one per issue): use the `
 # Skills themselves
 
 - Before creating a new skill, editing an existing one, or verifying a skill works before deployment: use the `writing-skills` skill. It covers the TDD cycle for process documentation (baseline scenario → write skill → close loopholes), the `skills/<name>/` layout and the supporting reference files.
+- A skill must work on every harness that loads it. Never require a skill, extension or tool that is not guaranteed to be installed: inline what the skill actually needs, and for anything optional name it, mark it optional, and give the install pointer plus the fallback. A missing optional dependency is mentioned once and worked around — it never blocks the task.
 
 ## Dependencies
 

@@ -1,5 +1,7 @@
 # Testing CLAUDE.md Skills Documentation
 
+> Claude Code–specific worked example: the `~/.claude/skills/` paths and the CLAUDE.md instructions file are that harness's names. On another harness, read the scenarios and the pressure/rationalization tables — they transfer — and map the paths to your own skills directory and instructions file.
+
 Testing different documentation variants to find what actually makes agents discover and use skills under pressure.
 
 ## Test Scenarios

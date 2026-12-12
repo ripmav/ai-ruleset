@@ -15,9 +15,9 @@ You write test cases (pressure scenarios with subagents), watch them fail (basel
 
 **Core principle:** If you didn't watch an agent fail without the skill, you don't know if the skill teaches the right thing.
 
-**REQUIRED BACKGROUND:** You MUST understand superpowers:test-driven-development before using this skill. That skill defines the fundamental RED-GREEN-REFACTOR cycle. This skill adapts TDD to documentation.
+**REQUIRED BACKGROUND:** You MUST understand the RED-GREEN-REFACTOR cycle before using this skill. The TDD Mapping table below defines it for skill writing, so this skill is self-contained — no other skill has to be installed. Optional deep dive: the `test-driven-development` skill of [superpowers](https://github.com/obra/superpowers#installation) covers the same cycle for code. If it is not installed, tell your human partner that once and continue with the table below; never stop to wait for it.
 
-**Official guidance:** For Anthropic's official skill authoring best practices, see anthropic-best-practices.md. For pi-harness-specific loading behavior, limits, and idioms, see pi-best-practices.md. Both documents complement the TDD-focused approach in this skill.
+**Official guidance:** For Anthropic's official skill authoring best practices, see anthropic-best-practices.md. For pi-harness-specific loading behavior, limits, and idioms, see pi-best-practices.md. Both are harness-specific references — read the one that matches your harness, the rules in this file apply everywhere.
 
 ## What is a Skill?
 
@@ -280,8 +280,8 @@ wc -w skills/path/SKILL.md
 **When writing documentation that references other skills:**
 
 Use skill name only, with explicit requirement markers:
-- ✅ Good: `**REQUIRED SUB-SKILL:** Use superpowers:test-driven-development`
-- ✅ Good: `**REQUIRED BACKGROUND:** You MUST understand superpowers:systematic-debugging`
+- ✅ Good: `**REQUIRED SUB-SKILL:** Use <skill>:test-driven-development`
+- ✅ Good: `**REQUIRED BACKGROUND:** You MUST understand <skill>:systematic-debugging`
 - ❌ Bad: `See skills/testing/test-driven-development` (unclear if required)
 - ❌ Bad: `@skills/testing/test-driven-development/SKILL.md` (force-loads, burns context)
 
@@ -390,7 +390,7 @@ Edit skill without testing? Same violation.
 - Don't "adapt" while running tests
 - Delete means delete
 
-**REQUIRED BACKGROUND:** The superpowers:test-driven-development skill explains why this matters. Same principles apply to documentation.
+**REQUIRED BACKGROUND:** The RED-GREEN-REFACTOR cycle from the TDD Mapping table above explains why this matters. Same principles apply to documentation.
 
 ## Testing All Skill Types
 
