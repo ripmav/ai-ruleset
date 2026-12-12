@@ -2,7 +2,7 @@
   "skills": [
     {
       "name": "dev-cycle",
-      "version": "51d837a341b8",
+      "version": "4f8bda5f51bc",
       "files": [
         "SKILL.md",
         "references/briefs/bug-review.md",
@@ -52,7 +52,7 @@
     },
     {
       "name": "subagent-resilience",
-      "version": "8cb5e09cdae2",
+      "version": "9e28b1e379e5",
       "files": [
         "SKILL.md"
       ]

@@ -69,8 +69,10 @@ Test matrix files in `docs/tests/` (one per test file, one per issue): use the `
 # Subagent runs
 
 - For launching, monitoring, resuming or cleaning up subagents — and for a subagent that
-  died, hung or lost its connection — use the `subagent-resilience` skill: a drop must cost
-  a resume, never the task. `dev-cycle` holds the pi recipe on top of it.
+  died, hung or lost its connection — use the `subagent-resilience` skill. For detached
+  runs a drop must cost a resume, never the task; in-session runs (native `subagent` tool,
+  optional extension) die with the session, so durable state is the recovery. `dev-cycle`
+  holds the pi recipes on top of it.
 
 # Go Projects
 
