@@ -1,6 +1,6 @@
 ---
 name: stacked-prs
-description: Policy for stacked GitHub PRs - break large tasks into smaller PRs, check for an existing stack first, register every new PR in the GitHub stack object via the REST API, keep one stack per phase/feature, start the stack with spec/ADR (`docs`) PRs, and work on the existing PR's branch when fixing a named PR. Use when about to open a PR that builds on another PR, when checking whether a stack already exists, before registering a PR in a GitHub stack, when ordering spec/ADR `docs` PRs first, or when asked to fix something on an existing named PR (CI failed, Renovate/Dependabot PR). For gh-stack CLI mechanics use the gh-stack skill.
+description: Policy for stacked GitHub PRs - break large tasks into smaller PRs, check for an existing stack first, register every new PR in the GitHub stack object via the REST API, keep one stack per phase/feature, start the stack with spec/ADR (`docs`) PRs, and work on the existing PR's branch when fixing a named PR. Use when about to open a PR that builds on another PR, when checking whether a stack already exists, before registering a PR in a GitHub stack, when ordering spec/ADR `docs` PRs first, or when asked to fix something on an existing named PR (CI failed, Renovate/Dependabot PR). For gh-stack CLI mechanics use `gh stack --help` (the gh-stack gh extension, optional).
 ---
 
 # Stacked PRs
@@ -15,4 +15,4 @@ This applies to bot PRs (Renovate, Dependabot) too; afterwards, comment on the P
   - If no suitable stack exists, create one for the current phase/feature; keep different phases in separate stacks.
 - If there are spec or ADR PRs (commits and PRs mostly prefixed with `docs`), start the stack with them.
 
-For the mechanics of the gh-stack CLI use the `gh-stack` skill.
+For the mechanics of the gh-stack CLI use `gh stack --help` (the `gh-stack` gh extension, `gh extension install github/gh-stack`). It is a CLI extension, not a skill: if it is not installed, register the stack with the REST calls above — the policy in this file does not depend on it.
