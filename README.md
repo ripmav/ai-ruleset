@@ -94,3 +94,4 @@ Harnesses without skills support only get the `AGENTS.md` core rules.
 | `docker-images` | Creating, changing, building and testing Dockerfiles and container images.                           |
 | `stacked-prs`   | Stacked GitHub PRs and fixes on an existing PR. Uses external `gh-stack` skill for CLI mechanics.    |
 | `test-matrix`   | Test matrix files in `docs/tests/`, one per test file and one per issue.                             |
+| `writing-skills` | Creating, editing or verifying skills: TDD for process documentation, subagent pressure tests, layout and reference files. |

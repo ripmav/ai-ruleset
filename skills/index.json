@@ -63,6 +63,20 @@
       "files": [
         "SKILL.md"
       ]
+    },
+    {
+      "name": "writing-skills",
+      "version": "b4c2d69bf8e0",
+      "files": [
+        "SKILL.md",
+        "anthropic-best-practices.md",
+        "examples/CLAUDE_MD_TESTING.md",
+        "graphviz-conventions.dot",
+        "persuasion-principles.md",
+        "pi-best-practices.md",
+        "render-graphs.js",
+        "testing-skills-with-subagents.md"
+      ]
     }
   ]
 }

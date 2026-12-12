@@ -52,6 +52,10 @@ If a task from a file is done, mark it as done.
 
 Test matrix files in `docs/tests/` (one per test file, one per issue): use the `test-matrix` skill.
 
+# Skills themselves
+
+- Before creating a new skill, editing an existing one, or verifying a skill works before deployment: use the `writing-skills` skill. It covers the TDD cycle for process documentation (baseline scenario → write skill → close loopholes), the `skills/<name>/` layout and the supporting reference files.
+
 ## Dependencies
 
 - Always use the latest version of a library: when adding or updating a dependency, use the latest stable release — check the current version before pinning, and do not keep an older one without a reason.
