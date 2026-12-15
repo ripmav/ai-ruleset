@@ -21,4 +21,4 @@ Follow the project's existing test style and assertion library first. Where the 
 - **Behavior over implementation:** assert observable behavior and error cases, not internal state. Every bug fix gets a regression test that fails without the fix.
 - **Running tests:** `go test ./...` is the required baseline and the required pre-commit command (see the `go-precommit` skill). For code that touches goroutines, channels or shared state, also run `go test -race ./...`; if `-race` is unavailable (e.g. no cgo), say so instead of silently dropping it. `-shuffle=on` helps surface order dependencies; `-count=1` bypasses the test cache; both are useful while debugging flaky tests.
 
-For per-testfile/per-issue test matrix documents in `docs/tests/` use the `test-matrix` skill; for the mandatory pre-commit command sequence use the `go-precommit` skill.
+For the mandatory pre-commit command sequence use the `go-precommit` skill.

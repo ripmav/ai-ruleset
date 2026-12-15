@@ -50,8 +50,6 @@ IFF the model doesn't support/offer effort do not print empty brackets
 When running with a plan from a file ALWAYS mark tasks as done after finishing them.
 If a task from a file is done, mark it as done.
 
-Test matrix files in `docs/tests/` (one per test file, one per issue): use the `test-matrix` skill.
-
 # Skills themselves
 
 - Before creating a new skill, editing an existing one, or verifying a skill works before deployment: use the `writing-skills` skill. It covers the TDD cycle for process documentation (baseline scenario → write skill → close loopholes), the `skills/<name>/` layout and the supporting reference files.
