@@ -11,7 +11,9 @@ description: Use when implementing any feature, fix, or refactor, before writing
 
 The cycle runs fresh subagents per role and per round: implementer → completeness review →
 bug review. The orchestrator (the parent session) owns the loop, the gates, and the PR —
-and never merges.
+and never merges. At cycle start the orchestrator fills the **orchestrator brief**
+(`references/briefs/orchestrator.md`) — the task's runbook and the handoff source if the
+orchestrating session dies or is replaced. Its location is recorded in the task log.
 
 ## When to use
 
