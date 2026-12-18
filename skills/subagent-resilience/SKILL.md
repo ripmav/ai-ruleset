@@ -30,7 +30,7 @@ and class 5 adoption applies from branch/commits/task log.
 | 2 | Run dead, session resumable | Resume the same session with the canonical resume prompt. *(Detached runs; in-session: the tool's own resume — only while the parent lives.)* |
 | 3 | Run dead, session unusable (corrupt, no state, resumed run made it worse) | **Fresh restart under a new slug or role name** — `start <slug> <role>` reuses session `<slug>-<role>`, so reusing the name would resume the broken session; the brief carries an explicit "take over the dirty working tree" note. |
 | 4 | The orchestrator died while its detached children kept running | *(Detached runs only — an in-session run dies with its parent; nothing to adopt.)* Do not launch anything new: `status` the recorded runs, adopt the ones that finished, kill what is orphaned (kill hygiene). |
-| 5 | Adoption by a new orchestrator | Read the durable state (branch, commits, task log — plus the run state dir for detached runs), re-establish the round you are in, then continue — never restart from zero out of ignorance. |
+| 5 | Adoption by a new orchestrator | Read the durable state (branch, commits, task log — plus the run state dir for detached runs and the dev-cycle orchestrator brief, if one exists), re-establish the round you are in, then continue — never restart from zero out of ignorance. |
 
 ## Detecting death
 

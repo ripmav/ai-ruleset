@@ -2,13 +2,14 @@
   "skills": [
     {
       "name": "dev-cycle",
-      "version": "4f8bda5f51bc",
+      "version": "e9044515c9e6",
       "files": [
         "SKILL.md",
         "references/briefs/bug-review.md",
         "references/briefs/completeness-review.md",
         "references/briefs/fix-round.md",
-        "references/briefs/implementer.md"
+        "references/briefs/implementer.md",
+        "references/briefs/orchestrator.md"
       ]
     },
     {
@@ -45,14 +46,14 @@
     },
     {
       "name": "stacked-prs",
-      "version": "05bc8a4dd014",
+      "version": "404ff9309ad9",
       "files": [
         "SKILL.md"
       ]
     },
     {
       "name": "subagent-resilience",
-      "version": "9e28b1e379e5",
+      "version": "ea0da5f3eec4",
       "files": [
         "SKILL.md"
       ]
