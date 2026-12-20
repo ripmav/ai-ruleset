@@ -94,5 +94,6 @@ Harnesses without skills support only get the `AGENTS.md` core rules.
 | `docker-images` | Creating, changing, building and testing Dockerfiles and container images.                           |
 | `stacked-prs`   | Stacked GitHub PRs and fixes on an existing PR. CLI mechanics come from the external `gh-stack` gh extension. |
 | `writing-skills` | Creating, editing or verifying skills: TDD for process documentation, subagent pressure tests, layout and reference files. |
+| `compact-comments` | Writing or editing code with comments and tidying comments: keep only reason, constraint or reference; delete comments that restate code or contradict it. |
 
 **External dependencies of a skill.** A skill may reference something outside `skills/` — another skill, a CLI extension, a tool. Never assume it is installed: name it, mark whether it is `REQUIRED`, and give the install pointer plus what to do without it. `writing-skills` inlines the TDD cycle it needs and points at [superpowers](https://github.com/obra/superpowers#installation) only as an optional deep dive; `stacked-prs` works through the REST API when the `gh-stack` extension is missing.
