@@ -1,6 +1,13 @@
 {
   "skills": [
     {
+      "name": "compact-comments",
+      "version": "9c0e1544a8bb",
+      "files": [
+        "SKILL.md"
+      ]
+    },
+    {
       "name": "dev-cycle",
       "version": "e9044515c9e6",
       "files": [
