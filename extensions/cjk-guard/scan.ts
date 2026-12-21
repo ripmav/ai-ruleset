@@ -129,6 +129,111 @@ export function dominantScriptFamily(text: string): DominantScriptFamily {
 }
 
 // ---------------------------------------------------------------------------
+// Guard controls: session state, command parsing, status formatting
+// ---------------------------------------------------------------------------
+
+/** Session-level runtime state, persisted via appendEntry (see index.ts). */
+export interface GuardState {
+  enabled: boolean;
+  langOverride: ScriptFamily | null;
+}
+
+export const DEFAULT_GUARD_STATE: GuardState = { enabled: true, langOverride: null };
+
+/** customType of the persisted state entries; also the appendEntry key. */
+export const GUARD_STATE_CUSTOM_TYPE = "cjk-guard-state";
+
+/** Parsed result of the `/cjk-guard` command arguments. */
+export type GuardCommand =
+  | { action: "status" }
+  | { action: "enable" }
+  | { action: "disable" }
+  | { action: "setLanguage"; family: ScriptFamily }
+  | { action: "autoLanguage" }
+  | { action: "usage" };
+
+/**
+ * Parses `/cjk-guard` arguments case-insensitively (trim, whitespace split).
+ * Strict: unknown subcommand, `lang` without a family, or extra tokens all
+ * yield `{ action: "usage" }` — the caller must leave the state unchanged.
+ */
+export function parseGuardCommand(args: string): GuardCommand {
+  const trimmed = args.trim();
+  if (trimmed === "") return { action: "status" };
+  const [head, ...rest] = trimmed.split(/\s+/);
+  switch (head.toLowerCase()) {
+    case "status":
+      return rest.length === 0 ? { action: "status" } : { action: "usage" };
+    case "on":
+      return rest.length === 0 ? { action: "enable" } : { action: "usage" };
+    case "off":
+      return rest.length === 0 ? { action: "disable" } : { action: "usage" };
+    case "lang": {
+      if (rest.length !== 1) return { action: "usage" };
+      const token = rest[0].toLowerCase();
+      if (token === "auto") return { action: "autoLanguage" };
+      const family = SCRIPT_FAMILIES.find((candidate) => candidate === token);
+      return family !== undefined ? { action: "setLanguage", family } : { action: "usage" };
+    }
+    default:
+      return { action: "usage" };
+  }
+}
+
+/** Structural view of a session entry, as far as the state restore cares. */
+export interface GuardStateEntry {
+  type: string;
+  customType?: string;
+  data?: unknown;
+}
+
+/** Validates appended data back into a GuardState; malformed → undefined. */
+function asGuardState(data: unknown): GuardState | undefined {
+  if (data === null || typeof data !== "object") return undefined;
+  const candidate = data as Partial<GuardState>;
+  if (typeof candidate.enabled !== "boolean") return undefined;
+  if (
+    candidate.langOverride !== null &&
+    !SCRIPT_FAMILIES.includes(candidate.langOverride as ScriptFamily)
+  ) {
+    return undefined;
+  }
+  return { enabled: candidate.enabled, langOverride: candidate.langOverride as ScriptFamily | null };
+}
+
+/**
+ * Last valid `cjk-guard-state` entry on the branch wins; foreign customTypes
+ * and malformed data are skipped, absent/invalid → the default state.
+ */
+export function latestGuardState(entries: readonly GuardStateEntry[]): GuardState {
+  let state: GuardState | undefined;
+  for (const entry of entries) {
+    if (entry.type !== "custom" || entry.customType !== GUARD_STATE_CUSTOM_TYPE) continue;
+    const candidate = asGuardState(entry.data);
+    if (candidate !== undefined) state = candidate;
+  }
+  return state ?? { ...DEFAULT_GUARD_STATE };
+}
+
+/** Short footer form (`ctx.ui.setStatus`), pinned by the WP. */
+export function formatGuardStatusLine(state: GuardState, family: DominantScriptFamily): string {
+  if (!state.enabled) return "cjk-guard: off";
+  if (state.langOverride !== null) return `cjk-guard: on · lang ${state.langOverride} (override)`;
+  return `cjk-guard: on · lang auto → ${family ?? "none"}`;
+}
+
+/** Long notify form of `/cjk-guard [status]`, pinned by the WP. */
+export function formatGuardStatusDetail(state: GuardState, family: DominantScriptFamily): string {
+  if (!state.enabled) return "cjk-guard: off · turn the guard on with /cjk-guard on";
+  if (state.langOverride !== null) {
+    return `cjk-guard: on · language: ${state.langOverride} (user override)`;
+  }
+  return family === undefined
+    ? "cjk-guard: on · language: auto → unknown (no letters yet)"
+    : `cjk-guard: on · language: auto → ${family} (detected)`;
+}
+
+// ---------------------------------------------------------------------------
 // Mechanical normalization (only applied while the guard is active)
 // ---------------------------------------------------------------------------
 
@@ -138,8 +243,10 @@ export interface InputNormalizationInput {
   textFamily: DominantScriptFamily;
   /** Dominant family of the stored user profile; undefined when unknown. */
   storedFamily: DominantScriptFamily;
-  /** Env override family, if set (wins over everything). */
+  /** Env override family (`CJK_GUARD_SCRIPT`), if set. */
   overrideFamily?: ScriptFamily;
+  /** Command override family (`/cjk-guard lang …`), if set; wins over everything. */
+  commandFamily?: ScriptFamily;
 }
 
 /** Result of the input-handler normalization decision. */
@@ -155,15 +262,16 @@ export interface InputNormalizationDecision {
  * while the guard would be active, and the decision must account for the
  * CURRENT input text, not just the stored profile — otherwise the first
  * message of a session (profile still empty) would never be normalized even
- * for a Latin user. Effective family precedence: env override → dominant
- * family of the current text (if it has letters) → stored profile. Normalize
- * ⇔ the effective family is known and not East Asian.
+ * for a Latin user. Effective family precedence: command override → env
+ * override → dominant family of the current text (if it has letters) →
+ * stored profile. Normalize ⇔ the effective family is known and not East
+ * Asian.
  */
 export function decideInputNormalization(
   input: InputNormalizationInput,
 ): InputNormalizationDecision {
-  const { textFamily, storedFamily, overrideFamily } = input;
-  const effectiveFamily = overrideFamily ?? textFamily ?? storedFamily;
+  const { textFamily, storedFamily, overrideFamily, commandFamily } = input;
+  const effectiveFamily = commandFamily ?? overrideFamily ?? textFamily ?? storedFamily;
   return {
     normalize: effectiveFamily !== undefined && !isEastAsianFamily(effectiveFamily),
     effectiveFamily,
