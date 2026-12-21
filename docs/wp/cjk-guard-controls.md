@@ -286,3 +286,17 @@ present (print mode) — guard if needed; the smoke run proves it.
   exists in the repo (no tsconfig); the "other" prose is verified at helper
   level only (index.ts builders are not unit-importable — pi imports); no
   live run with an untracked-script user profile.
+- L-5 (orchestrator): fixer round 1 verified at `2ddc3c4` — commits `c33300f`
+  (fix) + `2ddc3c4` (docs) pushed, remote = local, clean tree, bot identity +
+  footers correct. Own re-runs: `node --test tests/cjk-guard/scan-test.ts` →
+  **50 pass / 0 fail**; smoke → exit 0, stdout `OK`, stderr 0 bytes. Diff
+  `93080a0..2ddc3c4` spot-checked against the L-4 decisions: `languageClause`
+  /`correctionTarget` pure+exported in scan.ts (named-family output
+  byte-identical to the WP pins, "other" → pre-controls phrasing), builders
+  consume them, footer formatters untouched, `commandFamily?: ScriptFamily |
+  null` widened with doc comment, T-41 discriminator ({false,null}/{true,han}/
+  {true,null}), T-42 [valid,malformed] assertion, T-48 both precedence
+  directions, T-49/T-50 helper branches. Fixer's L-4 task-log entry present.
+  Fixer-not-checked list noted (no tsc; "other" prose helper-level only; no
+  live untracked-script run). Launching bug re-review r2 (fresh read-only run,
+  hand-derived probes; fix rounds used: 1 of max 2).
