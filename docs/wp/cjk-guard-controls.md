@@ -300,3 +300,29 @@ present (print mode) — guard if needed; the smoke run proves it.
   Fixer-not-checked list noted (no tsc; "other" prose helper-level only; no
   live untracked-script run). Launching bug re-review r2 (fresh read-only run,
   hand-derived probes; fix rounds used: 1 of max 2).
+- L-6 (orchestrator): bug re-review r2 run `4e8d31be-1cef-44a3-b376-53f523f27c1f@1`
+  (review profile, read-only, hand-derived probes) settled: **VERDICT: clean**.
+  Bug-1 closure: closed — T-41 now first≠middle≠last (first-wins and middle-wins
+  each fail a distinct assertion), T-42 pins [valid, malformed]; latestGuardState
+  body unchanged (test-only fix, no drift). Bug-2 closure: closed — T-48 derives
+  both directions from the ?? chain (incl. dominantScriptFamily hand-derivation of
+  「これは、林檎です」→ hiragana), swap fails exactly T-48; every other normalization
+  test audited, none pins or contradicts text>stored. Bug-3 closure: closed —
+  README sentence now matches what each message actually carries. Bug-4 closure:
+  closed — named-family sentences derived byte-for-byte against the WP pins (no
+  whitespace drift in the template splices), "other" yields exactly the
+  pre-controls phrasing with the source token kept, footer formatters untouched,
+  T-49/T-50 non-vacuous (all 10 families + both fallback branches). No new bugs.
+  Questions accepted (not findings, no action): `undefined` is in
+  DominantScriptFamily but unreachable at both helper call sites (synchronous
+  guardActive gate, pure expectedFamily, no mutation between gate and use) —
+  type hardening optional; README/Q2 marking phrasing family-agnostic for "other"
+  per the L-4 fallback (cosmetic); WP spec body describes the literal {family}
+  substitution with the fallback recorded in the L-4 task-log entry of the same
+  doc (historical spec kept as-is; noted for a future docs pass).
+  Final verification at `f6c4fb2`: `node --test tests/cjk-guard/scan-test.ts` →
+  **50 pass / 0 fail**; smoke → exit 0, stdout `OK`, stderr 0 bytes; clean tree;
+  remote = local. All 6 acceptance criteria met. **WP complete** — dev cycle
+  finished (implementer → completeness r1 COMPLETE → bug r1 4×LOW → fixer r1 →
+  bug re-review r2 CLEAN; fix rounds used 1 of max 2). PR opened against `main`,
+  merge stays with the user.
