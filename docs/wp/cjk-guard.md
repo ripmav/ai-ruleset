@@ -194,3 +194,13 @@ updated incrementally from `message_end` (roles `user`, `toolResult`).
   OK"` → exit 0, stdout `OK`, empty stderr. Not checked: live Japanese-input run
   in real pi (the gate is pinned by unit tests; the L-2 smoke already showed 0
   prompt sections / 0 injected entries for Japanese).
+- L-4 (fixer, run 5ca45994): Gap 1 confirmed + fixed — new pure
+  `decideInputNormalization` in scan.ts (override → text family → stored
+  profile; normalize ⇔ known ∧ not East Asian), consumed by the input handler;
+  6 regression tests added (31 total). Orchestrator decisions implemented:
+  input allowed-set line, README Bopomofo. Kept as-is: context snippet,
+  tie-break, no live fullwidth run, custom_message boundary. Commit `c98b78a`,
+  pushed; smoke load re-run clean.
+- L-5 (orchestrator): re-ran tests at `c98b78a` → 31 pass / 0 fail; remote =
+  local head; clean tree. Launching completeness re-review (round 2, fresh
+  read-only run).
