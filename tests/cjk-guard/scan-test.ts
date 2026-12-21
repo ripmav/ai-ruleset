@@ -8,14 +8,23 @@ import test from "node:test";
 import assert from "node:assert/strict";
 
 import {
+  correctionTarget,
   decideInputNormalization,
+  DEFAULT_GUARD_STATE,
   dominantScriptFamily,
+  formatGuardStatusDetail,
+  formatGuardStatusLine,
   isEastAsianFamily,
   EAST_ASIAN_SEARCH_RE,
+  languageClause,
+  latestGuardState,
   normalizeEastAsianMechanical,
+  parseGuardCommand,
+  SCRIPT_FAMILIES,
   findEastAsianChars,
   findStrayEastAsianChars,
   extractMessageText,
+  type GuardState,
   type ScanMessage,
 } from "../../extensions/cjk-guard/scan.ts";
 
@@ -385,4 +394,228 @@ test("extractMessageText: other roles and malformed content yield empty string",
   assert.equal(extractMessageText({ role: "system", content: "prompt" } as ScanMessage), "");
   assert.equal(extractMessageText({ role: "custom", content: "x" } as ScanMessage), "");
   assert.equal(extractMessageText({ role: "assistant", content: undefined } as ScanMessage), "");
+});
+
+// --- guard controls: command parsing (parseGuardCommand) ----------------------
+
+test("parseGuardCommand: no args or only whitespace → status; case-insensitive subcommands", () => {
+  assert.deepEqual(parseGuardCommand(""), { action: "status" });
+  assert.deepEqual(parseGuardCommand("   "), { action: "status" });
+  assert.deepEqual(parseGuardCommand("status"), { action: "status" });
+  assert.deepEqual(parseGuardCommand("STATUS"), { action: "status" });
+  assert.deepEqual(parseGuardCommand("on"), { action: "enable" });
+  assert.deepEqual(parseGuardCommand("ON"), { action: "enable" });
+  assert.deepEqual(parseGuardCommand("off"), { action: "disable" });
+  assert.deepEqual(parseGuardCommand("Off"), { action: "disable" });
+});
+
+test("parseGuardCommand: trims and splits on whitespace runs", () => {
+  assert.deepEqual(parseGuardCommand("  on  "), { action: "enable" });
+  assert.deepEqual(parseGuardCommand("lang\t  han  "), { action: "setLanguage", family: "han" });
+  assert.deepEqual(parseGuardCommand("lang   auto"), { action: "autoLanguage" });
+});
+
+test("parseGuardCommand: extra tokens after status/on/off → usage", () => {
+  assert.deepEqual(parseGuardCommand("status now"), { action: "usage" });
+  assert.deepEqual(parseGuardCommand("on please"), { action: "usage" });
+  assert.deepEqual(parseGuardCommand("off now please"), { action: "usage" });
+});
+
+test("parseGuardCommand: lang <family> case-insensitive; lang auto clears the override", () => {
+  assert.deepEqual(parseGuardCommand("lang latin"), { action: "setLanguage", family: "latin" });
+  assert.deepEqual(parseGuardCommand("lang HAN"), { action: "setLanguage", family: "han" });
+  assert.deepEqual(parseGuardCommand("lang Hangul"), { action: "setLanguage", family: "hangul" });
+  assert.deepEqual(parseGuardCommand("lang auto"), { action: "autoLanguage" });
+  assert.deepEqual(parseGuardCommand("lang AUTO"), { action: "autoLanguage" });
+});
+
+test("parseGuardCommand: strict — unknown subcommand, lang without family, unknown family, extra tokens → usage", () => {
+  assert.deepEqual(parseGuardCommand("toggle"), { action: "usage" });
+  assert.deepEqual(parseGuardCommand(""), { action: "status" }); // sanity: empty is NOT usage
+  assert.deepEqual(parseGuardCommand("lang"), { action: "usage" });
+  assert.deepEqual(parseGuardCommand("lang klingon"), { action: "usage" });
+  assert.deepEqual(parseGuardCommand("lang latin han"), { action: "usage" });
+  assert.deepEqual(parseGuardCommand("lang auto extra"), { action: "usage" });
+  assert.deepEqual(parseGuardCommand("on off"), { action: "usage" });
+});
+
+// --- guard controls: state restore (latestGuardState) -------------------------
+
+test("latestGuardState: no entries → defaults (on + auto)", () => {
+  assert.deepEqual(latestGuardState([]), { enabled: true, langOverride: null });
+  assert.deepEqual(latestGuardState([]), DEFAULT_GUARD_STATE);
+  // Foreign customTypes and non-custom entries are ignored entirely.
+  assert.deepEqual(
+    latestGuardState([
+      { type: "message", message: { role: "user", content: "hi" } },
+      { type: "custom", customType: "other-ext-state", data: { enabled: false } },
+    ]),
+    { enabled: true, langOverride: null },
+  );
+});
+
+test("latestGuardState: last valid entry wins", () => {
+  // First and last state entries deliberately differ (and the middle one
+  // again): a first-wins or middle-wins implementation fails here.
+  const entries = [
+    { type: "custom", customType: "cjk-guard-state", data: { enabled: false, langOverride: null } },
+    { type: "message", message: { role: "user", content: "hi" } },
+    { type: "custom", customType: "cjk-guard-state", data: { enabled: true, langOverride: "han" } },
+    { type: "custom", customType: "cjk-guard-state", data: { enabled: true, langOverride: null } },
+  ];
+  assert.deepEqual(latestGuardState(entries), { enabled: true, langOverride: null });
+});
+
+test("latestGuardState: malformed data is skipped; only-malformed falls back to default", () => {
+  const malformed = [
+    { type: "custom", customType: "cjk-guard-state", data: undefined },
+    { type: "custom", customType: "cjk-guard-state", data: null },
+    { type: "custom", customType: "cjk-guard-state", data: "off" },
+    { type: "custom", customType: "cjk-guard-state", data: { enabled: "yes", langOverride: null } },
+    { type: "custom", customType: "cjk-guard-state", data: { enabled: true } }, // langOverride missing
+    { type: "custom", customType: "cjk-guard-state", data: { enabled: true, langOverride: "klingon" } },
+  ];
+  for (const entry of malformed) {
+    assert.deepEqual(latestGuardState([entry]), { enabled: true, langOverride: null });
+  }
+  // A valid entry after malformed data still wins.
+  const entries = [
+    ...malformed,
+    { type: "custom", customType: "cjk-guard-state", data: { enabled: false, langOverride: "latin" } },
+  ];
+  assert.deepEqual(latestGuardState(entries), { enabled: false, langOverride: "latin" });
+  // Malformed data after a valid entry never overwrites it (last-wins
+  // applies to valid entries only).
+  assert.deepEqual(
+    latestGuardState([
+      { type: "custom", customType: "cjk-guard-state", data: { enabled: false, langOverride: "latin" } },
+      { type: "custom", customType: "cjk-guard-state", data: { enabled: "yes", langOverride: null } },
+    ]),
+    { enabled: false, langOverride: "latin" },
+  );
+});
+
+// --- guard controls: status formatters (pinned strings) -----------------------
+
+test("formatGuardStatusLine: the four pinned short forms", () => {
+  const on: GuardState = { enabled: true, langOverride: null };
+  const onLatin: GuardState = { enabled: true, langOverride: "latin" };
+  const off: GuardState = { enabled: false, langOverride: null };
+  // on + auto + known family / on + auto + no letters yet / on + override / off
+  assert.equal(formatGuardStatusLine(on, "latin"), "cjk-guard: on · lang auto → latin");
+  assert.equal(formatGuardStatusLine(on, "other"), "cjk-guard: on · lang auto → other");
+  assert.equal(formatGuardStatusLine(on, undefined), "cjk-guard: on · lang auto → none");
+  assert.equal(formatGuardStatusLine(onLatin, "han"), "cjk-guard: on · lang latin (override)");
+  // off wins over any language state.
+  assert.equal(formatGuardStatusLine(off, "latin"), "cjk-guard: off");
+  assert.equal(formatGuardStatusLine({ enabled: false, langOverride: "latin" }, undefined), "cjk-guard: off");
+});
+
+test("formatGuardStatusDetail: the four pinned long forms", () => {
+  const on: GuardState = { enabled: true, langOverride: null };
+  const onLatin: GuardState = { enabled: true, langOverride: "latin" };
+  const off: GuardState = { enabled: false, langOverride: null };
+  assert.equal(
+    formatGuardStatusDetail(on, "latin"),
+    "cjk-guard: on · language: auto → latin (detected)",
+  );
+  assert.equal(
+    formatGuardStatusDetail(on, undefined),
+    "cjk-guard: on · language: auto → unknown (no letters yet)",
+  );
+  assert.equal(
+    formatGuardStatusDetail(onLatin, "han"),
+    "cjk-guard: on · language: latin (user override)",
+  );
+  assert.equal(
+    formatGuardStatusDetail(off, undefined),
+    "cjk-guard: off · turn the guard on with /cjk-guard on",
+  );
+});
+
+// --- guard controls: normalization precedence (command > env > text > stored) --
+
+test("decideInputNormalization: command override wins over env, text and stored", () => {
+  // User switched to latin although the text and stored profile are East Asian.
+  const decision = decideInputNormalization({
+    textFamily: dominantScriptFamily("これは、林檎です"),
+    storedFamily: "han",
+    overrideFamily: "han",
+    commandFamily: "latin",
+  });
+  assert.equal(decision.effectiveFamily, "latin");
+  assert.equal(decision.normalize, true);
+  // Other direction: command override forces a non-normalizing family.
+  const forcedHan = decideInputNormalization({
+    textFamily: dominantScriptFamily("Hallo、Welt"),
+    storedFamily: undefined,
+    overrideFamily: "latin",
+    commandFamily: "han",
+  });
+  assert.equal(forcedHan.effectiveFamily, "han");
+  assert.equal(forcedHan.normalize, false);
+});
+
+test("decideInputNormalization: env override wins over text without command override", () => {
+  const decision = decideInputNormalization({
+    textFamily: dominantScriptFamily("漢字テスト"),
+    storedFamily: "han",
+    overrideFamily: "latin",
+  });
+  assert.equal(decision.effectiveFamily, "latin");
+  assert.equal(decision.normalize, true);
+});
+
+test("decideInputNormalization: backward compatible — commandFamily optional, old call shapes unchanged", () => {
+  // The exact shapes the pre-controls tests use still behave identically.
+  const plain = decideInputNormalization({
+    textFamily: dominantScriptFamily("Hallo、Welt"),
+    storedFamily: undefined,
+  });
+  assert.equal(plain.effectiveFamily, "latin");
+  assert.equal(plain.normalize, true);
+  const withEnvOnly = decideInputNormalization({
+    textFamily: dominantScriptFamily("これは、林檎です"),
+    storedFamily: "hiragana",
+    overrideFamily: undefined,
+  });
+  assert.equal(withEnvOnly.effectiveFamily, "hiragana");
+  assert.equal(withEnvOnly.normalize, false);
+});
+
+test("decideInputNormalization: current text wins over the stored profile", () => {
+  // No command/env override: the text family must decide. A Latin user
+  // (stored latin) pastes Japanese for translation — the quoted CJK must
+  // NOT be normalized; a stored>text swap would mangle it.
+  const pastedTranslation = decideInputNormalization({
+    textFamily: dominantScriptFamily("これは、林檎です"),
+    storedFamily: "latin",
+  });
+  assert.equal(pastedTranslation.effectiveFamily, "hiragana");
+  assert.equal(pastedTranslation.normalize, false);
+  // Reverse direction: a Japanese user (stored hiragana) writes Latin.
+  const latinAside = decideInputNormalization({
+    textFamily: dominantScriptFamily("Hallo、Welt"),
+    storedFamily: "hiragana",
+  });
+  assert.equal(latinAside.effectiveFamily, "latin");
+  assert.equal(latinAside.normalize, true);
+});
+
+// --- guard controls: prompt phrasing (languageClause / correctionTarget) ------
+
+test("languageClause: every tracked family is named verbatim; other falls back", () => {
+  for (const family of SCRIPT_FAMILIES) {
+    assert.equal(languageClause(family), `is ${family}`);
+  }
+  // "other" cannot be named ("is other") — family-agnostic pre-controls phrasing.
+  assert.equal(languageClause("other"), "is not East Asian");
+});
+
+test("correctionTarget: every tracked family is named verbatim; other falls back", () => {
+  for (const family of SCRIPT_FAMILIES) {
+    assert.equal(correctionTarget(family), `into ${family} (the user's language)`);
+  }
+  // Same fallback rationale as languageClause.
+  assert.equal(correctionTarget("other"), "into the user's language");
 });

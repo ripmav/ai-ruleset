@@ -109,7 +109,21 @@ Harnesses without skills support only get the `AGENTS.md` core rules.
 2. **Bounded continuation** — Han/kana/Hangul characters the user never introduced are listed with counts and the model is forced to correct them into the user's language: at most 2 forced continuations per turn, then one warning and no further enforcement for the turn. Characters the user quoted or that appear in tool results form an allowed set and are never flagged.
 3. **Standing prompt rule** — a system-prompt section tells the model to scan everything it writes — messages, files, code comments — for stray East Asian characters and correct them, covering the file work the extension cannot inspect itself.
 
-The `CJK_GUARD_SCRIPT` env var overrides detection: `auto` (default) or a script family name (`latin`, `cyrillic`, `greek`, `arabic`, `devanagari`, `thai`, `han`, `hiragana`, `katakana`, `hangul`), case-insensitive; invalid values fall back to `auto`. Spec and task log: `docs/wp/cjk-guard.md`.
+### Commands and runtime controls
+
+The `/cjk-guard` command toggles the guard and overrides the detected language (case-insensitive, strict — anything else shows usage):
+
+- `/cjk-guard` or `/cjk-guard status` — report the current state (on/off, effective language, how it was determined).
+- `/cjk-guard on` / `/cjk-guard off` — enable/disable enforcement. Disabled ⇒ no prompt rule, no normalization, no findings, no forced continuations; the allowed set keeps accumulating so re-enabling stays consistent.
+- `/cjk-guard lang <family>` — set a language override (validated against the families above); `/cjk-guard lang auto` — clear it (back to auto-detect).
+
+State is **session-level**: every change is persisted with `pi.appendEntry("cjk-guard-state", …)` and restored on session start/resume (last entry wins); every **new** session starts at the defaults (on, language auto). No config file, no `settings.json` integration.
+
+The footer shows the state permanently via `setStatus("cjk-guard", …)`, e.g. `cjk-guard: on · lang auto → latin`, `cjk-guard: on · lang han (override)`, or `cjk-guard: off`. The standing rule names the effective family and whether it was auto-detected or overridden; the enforcement message names the effective family.
+
+Language precedence: **`/cjk-guard lang` override > `CJK_GUARD_SCRIPT` env > auto-detection** from the dominant script family of the user's messages.
+
+The `CJK_GUARD_SCRIPT` env var overrides detection: `auto` (default) or a script family name (`latin`, `cyrillic`, `greek`, `arabic`, `devanagari`, `thai`, `han`, `hiragana`, `katakana`, `hangul`), case-insensitive; invalid values fall back to `auto`. Specs and task logs: `docs/wp/cjk-guard.md`, `docs/wp/cjk-guard-controls.md`.
 
 Installation: as part of this Pi package (`pi install git:github.com/ripmav/ai-ruleset` discovers `extensions/`), or copy `extensions/cjk-guard/` to `~/.pi/agent/extensions/`. Test the detection module (Node ≥ 23.6, no dependencies):
 
