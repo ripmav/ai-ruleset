@@ -234,3 +234,15 @@ updated incrementally from `message_end` (roles `user`, `toolResult`).
   Verification: `node --test tests/cjk-guard/scan-test.ts` → 34 pass / 0 fail;
   smoke `pi -e ./extensions/cjk-guard/index.ts --no-session --print "Antworte
   nur mit OK"` → exit 0, stdout `OK`, empty stderr.
+- L-6 (bug reviewer, run 86125f3b): verdict 2 bugs — [MED] lone surrogates in
+  context snippets (contextAround slices at code units); [LOW] guardActive()
+  per-call profile recompute (fast path or documented residual). Questions
+  (session-wide profile, "other"→active, dirty-earlier-message, truncation at
+  20, latin tie-break, upper-boundary test gap, /reload env, doc ordering):
+  accepted as spec-conformant / residual, no action.
+- L-7 (fixer, run 0063f06b + orchestrator verification): Bug 1 fixed
+  (code-point-safe contextAround, tests T-32/T-33); Bug 2 fixed via message_end
+  fast path only, memoization rejected by orchestrator decision (residual
+  recorded as one-line comment), test T-34. Commit `fee00b5`, pushed; 34/34
+  tests pass (orchestrator re-run); P1 probe re-run: lone surrogates gone.
+  Launching bug re-review (round 2, fresh read-only run).
