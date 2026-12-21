@@ -166,3 +166,31 @@ updated incrementally from `message_end` (roles `user`, `toolResult`).
   local head; clean tree. Not checked (per implementer report): fullwidth-only live
   run, cap/warning path in real pi, session_tree rebuild, tsc type-check. Launching
   completeness review (round 1, fresh read-only run).
+- L-4 (implementer, fix round): completeness review verdict INCOMPLETE with one
+  numbered gap. Gap 1 CONFIRMED and fixed: the `input` handler applied mechanical
+  normalization unconditionally (old index.ts:126–134, normalize at :130,
+  transform at :132, no `guardActive()` gate), so e.g. a Japanese "これは、林檎です"
+  became "これは,林檎です" — violating AC3 and the spec section "Mechanical
+  normalization (only while guard active)"; the assistant path did gate (:149).
+  Fix: new pure `decideInputNormalization` in scan.ts — effective family = env
+  override → dominant family of the CURRENT text (if it has letters) → stored
+  profile; normalize ⇔ effective family known and not East Asian — consumed by
+  the `input` handler, so a Japanese first message is never transformed while a
+  Latin user's first message (empty profile) IS normalized when it contains
+  mechanical cases. Profile-update semantics unchanged (every non-extension
+  input still pushes its text). 6 unit tests added (T-26–T-31 in
+  docs/tests/cjk-guard-test.md): Japanese→no normalize; Latin with mechanical
+  cases→normalize; first message without stored profile Latin→normalize; no
+  letters + no profile→no normalize; override wins over text (both directions);
+  letterless text falls back to the stored profile. Orchestrator decisions
+  implemented: `input` handler now also adds the input's East Asian chars to
+  the allowed set (same set `message_end` fills from the recorded user message,
+  behaviorally a no-op, letter matches); README script parenthetical now
+  includes Bopomofo. Kept as-is per orchestrator: context snippet in
+  enforcement messages, family tie-break order, no live fullwidth-only run,
+  `custom_message` boundary (no change). No finding rejected. Verification:
+  `node --test tests/cjk-guard/scan-test.ts` → 31 pass / 0 fail; smoke load
+  `pi -e ./extensions/cjk-guard/index.ts --no-session --print "Antworte nur mit
+  OK"` → exit 0, stdout `OK`, empty stderr. Not checked: live Japanese-input run
+  in real pi (the gate is pinned by unit tests; the L-2 smoke already showed 0
+  prompt sections / 0 injected entries for Japanese).

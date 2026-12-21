@@ -132,6 +132,44 @@ export function dominantScriptFamily(text: string): DominantScriptFamily {
 // Mechanical normalization (only applied while the guard is active)
 // ---------------------------------------------------------------------------
 
+/** Inputs of the input-handler normalization decision. */
+export interface InputNormalizationInput {
+  /** Dominant family of the current input text; undefined when it has no letters. */
+  textFamily: DominantScriptFamily;
+  /** Dominant family of the stored user profile; undefined when unknown. */
+  storedFamily: DominantScriptFamily;
+  /** Env override family, if set (wins over everything). */
+  overrideFamily?: ScriptFamily;
+}
+
+/** Result of the input-handler normalization decision. */
+export interface InputNormalizationDecision {
+  /** Whether to mechanically normalize the current input text. */
+  normalize: boolean;
+  /** The effective family the decision is based on (may be undefined). */
+  effectiveFamily: DominantScriptFamily;
+}
+
+/**
+ * Pure gate for the `input` handler: mechanical normalization runs only
+ * while the guard would be active, and the decision must account for the
+ * CURRENT input text, not just the stored profile — otherwise the first
+ * message of a session (profile still empty) would never be normalized even
+ * for a Latin user. Effective family precedence: env override → dominant
+ * family of the current text (if it has letters) → stored profile. Normalize
+ * ⇔ the effective family is known and not East Asian.
+ */
+export function decideInputNormalization(
+  input: InputNormalizationInput,
+): InputNormalizationDecision {
+  const { textFamily, storedFamily, overrideFamily } = input;
+  const effectiveFamily = overrideFamily ?? textFamily ?? storedFamily;
+  return {
+    normalize: effectiveFamily !== undefined && !isEastAsianFamily(effectiveFamily),
+    effectiveFamily,
+  };
+}
+
 const MECHANICAL_PUNCTUATION: ReadonlyMap<number, string> = new Map([
   [0x3000, " "], // ideographic space
   [0x3001, ","], // 、

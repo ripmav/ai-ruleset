@@ -14,7 +14,8 @@ Node ≥ 23.6 strips the TypeScript types natively, so there is no build step, n
 tsconfig, and no dependencies. The tests cover the WP acceptance criterion 1:
 script-family detection, the East Asian search regex, the full mechanical
 normalization table, stray-vs-allowed detection, and structural text extraction
-for the user/assistant/toolResult message shapes.
+for the user/assistant/toolResult message shapes — plus the input-normalization
+gate (effective family = env override → current text → stored profile; AC2/AC3).
 
 | ID   | Scenario                                          | Input / setup                                             | Expected result                                             | Test name                                                       |
 | ---- | ------------------------------------------------- | --------------------------------------------------------- | ----------------------------------------------------------- | --------------------------------------------------------------- |
@@ -43,6 +44,12 @@ for the user/assistant/toolResult message shapes.
 | T-23 | Extract: assistant text blocks only                | thinking + text + toolCall + text                          | text blocks joined, thinking/toolCall skipped                | extractMessageText: assistant message extracts text blocks only  |
 | T-24 | Extract: toolResult                                | toolResult text block                                      | the text                                                    | extractMessageText: toolResult message extracts text blocks      |
 | T-25 | Extract: other roles / malformed                   | system, custom, missing content                            | empty string                                                | extractMessageText: other roles and malformed content …          |
+| T-26 | Gate: Japanese text never normalized          | `これは、林檎です`, no stored profile                     | `hiragana`, `normalize: false`                              | decideInputNormalization: Japanese text is never normalized (AC3) |
+| T-27 | Gate: Latin text with mechanical cases        | `Hallo、Welt`, stored `latin`                             | `normalize: true`                                           | decideInputNormalization: Latin text with mechanical cases …     |
+| T-28 | Gate: first message, empty profile            | `Hallo、Welt`, no stored profile                          | `normalize: true`                                           | decideInputNormalization: first message, no stored profile …     |
+| T-29 | Gate: no letters, no profile                  | `１２３ ４５６`, no stored profile                        | `undefined`, `normalize: false`                             | decideInputNormalization: no letters and no stored profile …     |
+| T-30 | Gate: override wins over text                 | override `latin` + Japanese / override `han` + Latin      | override direction wins both ways                          | decideInputNormalization: override wins over the text family     |
+| T-31 | Gate: letterless text → stored profile        | textFamily `undefined`, stored `hiragana` / `latin`       | follows the stored profile                                  | decideInputNormalization: text without letters falls back …      |
 
 ## Extending
 

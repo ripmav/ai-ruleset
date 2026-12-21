@@ -9,6 +9,7 @@
 
 import type { ExtensionAPI, ExtensionContext } from "@earendil-works/pi-coding-agent";
 import {
+  decideInputNormalization,
   dominantScriptFamily,
   extractMessageText,
   findEastAsianChars,
@@ -127,6 +128,23 @@ export default function cjkGuard(pi: ExtensionAPI) {
     // Extension-injected messages (e.g. our own enforcement messages routed
     // through sendUserMessage elsewhere) never update the profile.
     if (event.source === "extension") return { action: "continue" };
+    // WP input bullet: user input also fills the allowed set. message_end
+    // fills the same set from the recorded user message, so this matches it
+    // character-for-character (behaviorally a no-op, letter matches).
+    addToAllowed(event.text);
+    // Mechanical normalization only while the guard would be active — and
+    // the decision accounts for the current text, so a Latin user's first
+    // message (empty profile) IS normalized while an East Asian user's input
+    // is never transformed (AC2/AC3).
+    const { normalize } = decideInputNormalization({
+      textFamily: dominantScriptFamily(event.text),
+      storedFamily: dominantScriptFamily(userTexts.join("\n")),
+      overrideFamily,
+    });
+    if (!normalize) {
+      userTexts.push(event.text);
+      return { action: "continue" };
+    }
     const normalized = normalizeEastAsianMechanical(event.text);
     userTexts.push(normalized);
     if (normalized !== event.text) return { action: "transform", text: normalized };

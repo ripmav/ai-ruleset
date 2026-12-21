@@ -8,6 +8,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 
 import {
+  decideInputNormalization,
   dominantScriptFamily,
   isEastAsianFamily,
   EAST_ASIAN_SEARCH_RE,
@@ -158,6 +159,84 @@ test("normalization removes every mechanical case from the search set", () => {
   assert.equal(EAST_ASIAN_SEARCH_RE.test(normalizeEastAsianMechanical(sentence)), false);
   // Real CJK still matches after normalization (nothing else was removed).
   assert.ok(EAST_ASIAN_SEARCH_RE.test(normalizeEastAsianMechanical("漢字")));
+});
+
+// --- input normalization gate (decideInputNormalization) ---------------------
+
+test("decideInputNormalization: Japanese text is never normalized (AC3)", () => {
+  // "これは、林檎です" contains the mechanical case 、 — an East Asian user's
+  // input must not be transformed, even as the first message of a session.
+  const text = "これは、林檎です";
+  // The normalizer WOULD change this text; the gate is what prevents it.
+  assert.notEqual(normalizeEastAsianMechanical(text), text);
+  const decision = decideInputNormalization({
+    textFamily: dominantScriptFamily(text),
+    storedFamily: undefined,
+  });
+  assert.equal(decision.effectiveFamily, "hiragana");
+  assert.equal(decision.normalize, false);
+});
+
+test("decideInputNormalization: Latin text with mechanical cases is normalized", () => {
+  const decision = decideInputNormalization({
+    textFamily: dominantScriptFamily("Hallo、Welt"),
+    storedFamily: "latin",
+  });
+  assert.equal(decision.effectiveFamily, "latin");
+  assert.equal(decision.normalize, true);
+});
+
+test("decideInputNormalization: first message, no stored profile, Latin text → normalize", () => {
+  // Profile still empty (first message of the session): the current text
+  // alone must trigger normalization for a Latin user (AC2).
+  const decision = decideInputNormalization({
+    textFamily: dominantScriptFamily("Hallo、Welt"),
+    storedFamily: undefined,
+  });
+  assert.equal(decision.effectiveFamily, "latin");
+  assert.equal(decision.normalize, true);
+});
+
+test("decideInputNormalization: no letters and no stored profile → no normalization", () => {
+  // Language unknown → guard stays inactive, input untouched.
+  const decision = decideInputNormalization({
+    textFamily: dominantScriptFamily("１２３ ４５６"),
+    storedFamily: undefined,
+  });
+  assert.equal(decision.effectiveFamily, undefined);
+  assert.equal(decision.normalize, false);
+});
+
+test("decideInputNormalization: override wins over the text family", () => {
+  const forcedLatin = decideInputNormalization({
+    textFamily: dominantScriptFamily("これは、林檎です"),
+    storedFamily: "han",
+    overrideFamily: "latin",
+  });
+  assert.equal(forcedLatin.effectiveFamily, "latin");
+  assert.equal(forcedLatin.normalize, true);
+  const forcedHan = decideInputNormalization({
+    textFamily: dominantScriptFamily("Hallo、Welt"),
+    storedFamily: undefined,
+    overrideFamily: "han",
+  });
+  assert.equal(forcedHan.effectiveFamily, "han");
+  assert.equal(forcedHan.normalize, false);
+});
+
+test("decideInputNormalization: text without letters falls back to the stored profile", () => {
+  const storedEastAsian = decideInputNormalization({
+    textFamily: undefined,
+    storedFamily: "hiragana",
+  });
+  assert.equal(storedEastAsian.effectiveFamily, "hiragana");
+  assert.equal(storedEastAsian.normalize, false);
+  const storedLatin = decideInputNormalization({
+    textFamily: undefined,
+    storedFamily: "latin",
+  });
+  assert.equal(storedLatin.effectiveFamily, "latin");
+  assert.equal(storedLatin.normalize, true);
 });
 
 // --- stray finder -------------------------------------------------------------

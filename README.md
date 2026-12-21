@@ -103,7 +103,7 @@ Harnesses without skills support only get the `AGENTS.md` core rules.
 
 ## Extensions
 
-`extensions/cjk-guard/` is a Pi extension that enforces searching for East Asian script characters (Han, kana, Hangul, fullwidth/compatibility forms, CJK punctuation) in the conversation and correcting them into the user's language. The user's language is detected from the dominant script family of their messages; when it is not East Asian (e.g. German or English), East Asian characters are anomalies, handled in three layers:
+`extensions/cjk-guard/` is a Pi extension that enforces searching for East Asian script characters (Han, kana, Hangul, Bopomofo, fullwidth/compatibility forms, CJK punctuation) in the conversation and correcting them into the user's language. The user's language is detected from the dominant script family of their messages; when it is not East Asian (e.g. German or English), East Asian characters are anomalies, handled in three layers:
 
 1. **Mechanical fix** — fullwidth ASCII forms, the ideographic space, and CJK punctuation with one unambiguous Latin equivalent are silently normalized in user input and assistant replies.
 2. **Bounded continuation** — Han/kana/Hangul characters the user never introduced are listed with counts and the model is forced to correct them into the user's language: at most 2 forced continuations per turn, then one warning and no further enforcement for the turn. Characters the user quoted or that appear in tool results form an allowed set and are never flagged.
