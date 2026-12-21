@@ -8,6 +8,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 
 import {
+  correctionTarget,
   decideInputNormalization,
   DEFAULT_GUARD_STATE,
   dominantScriptFamily,
@@ -15,9 +16,11 @@ import {
   formatGuardStatusLine,
   isEastAsianFamily,
   EAST_ASIAN_SEARCH_RE,
+  languageClause,
   latestGuardState,
   normalizeEastAsianMechanical,
   parseGuardCommand,
+  SCRIPT_FAMILIES,
   findEastAsianChars,
   findStrayEastAsianChars,
   extractMessageText,
@@ -452,13 +455,15 @@ test("latestGuardState: no entries → defaults (on + auto)", () => {
 });
 
 test("latestGuardState: last valid entry wins", () => {
+  // First and last state entries deliberately differ (and the middle one
+  // again): a first-wins or middle-wins implementation fails here.
   const entries = [
     { type: "custom", customType: "cjk-guard-state", data: { enabled: false, langOverride: null } },
     { type: "message", message: { role: "user", content: "hi" } },
     { type: "custom", customType: "cjk-guard-state", data: { enabled: true, langOverride: "han" } },
-    { type: "custom", customType: "cjk-guard-state", data: { enabled: false, langOverride: null } },
+    { type: "custom", customType: "cjk-guard-state", data: { enabled: true, langOverride: null } },
   ];
-  assert.deepEqual(latestGuardState(entries), { enabled: false, langOverride: null });
+  assert.deepEqual(latestGuardState(entries), { enabled: true, langOverride: null });
 });
 
 test("latestGuardState: malformed data is skipped; only-malformed falls back to default", () => {
@@ -479,6 +484,15 @@ test("latestGuardState: malformed data is skipped; only-malformed falls back to 
     { type: "custom", customType: "cjk-guard-state", data: { enabled: false, langOverride: "latin" } },
   ];
   assert.deepEqual(latestGuardState(entries), { enabled: false, langOverride: "latin" });
+  // Malformed data after a valid entry never overwrites it (last-wins
+  // applies to valid entries only).
+  assert.deepEqual(
+    latestGuardState([
+      { type: "custom", customType: "cjk-guard-state", data: { enabled: false, langOverride: "latin" } },
+      { type: "custom", customType: "cjk-guard-state", data: { enabled: "yes", langOverride: null } },
+    ]),
+    { enabled: false, langOverride: "latin" },
+  );
 });
 
 // --- guard controls: status formatters (pinned strings) -----------------------
@@ -567,4 +581,41 @@ test("decideInputNormalization: backward compatible — commandFamily optional, 
   });
   assert.equal(withEnvOnly.effectiveFamily, "hiragana");
   assert.equal(withEnvOnly.normalize, false);
+});
+
+test("decideInputNormalization: current text wins over the stored profile", () => {
+  // No command/env override: the text family must decide. A Latin user
+  // (stored latin) pastes Japanese for translation — the quoted CJK must
+  // NOT be normalized; a stored>text swap would mangle it.
+  const pastedTranslation = decideInputNormalization({
+    textFamily: dominantScriptFamily("これは、林檎です"),
+    storedFamily: "latin",
+  });
+  assert.equal(pastedTranslation.effectiveFamily, "hiragana");
+  assert.equal(pastedTranslation.normalize, false);
+  // Reverse direction: a Japanese user (stored hiragana) writes Latin.
+  const latinAside = decideInputNormalization({
+    textFamily: dominantScriptFamily("Hallo、Welt"),
+    storedFamily: "hiragana",
+  });
+  assert.equal(latinAside.effectiveFamily, "latin");
+  assert.equal(latinAside.normalize, true);
+});
+
+// --- guard controls: prompt phrasing (languageClause / correctionTarget) ------
+
+test("languageClause: every tracked family is named verbatim; other falls back", () => {
+  for (const family of SCRIPT_FAMILIES) {
+    assert.equal(languageClause(family), `is ${family}`);
+  }
+  // "other" cannot be named ("is other") — family-agnostic pre-controls phrasing.
+  assert.equal(languageClause("other"), "is not East Asian");
+});
+
+test("correctionTarget: every tracked family is named verbatim; other falls back", () => {
+  for (const family of SCRIPT_FAMILIES) {
+    assert.equal(correctionTarget(family), `into ${family} (the user's language)`);
+  }
+  // Same fallback rationale as languageClause.
+  assert.equal(correctionTarget("other"), "into the user's language");
 });

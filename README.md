@@ -119,7 +119,7 @@ The `/cjk-guard` command toggles the guard and overrides the detected language (
 
 State is **session-level**: every change is persisted with `pi.appendEntry("cjk-guard-state", …)` and restored on session start/resume (last entry wins); every **new** session starts at the defaults (on, language auto). No config file, no `settings.json` integration.
 
-The footer shows the state permanently via `setStatus("cjk-guard", …)`, e.g. `cjk-guard: on · lang auto → latin`, `cjk-guard: on · lang han (override)`, or `cjk-guard: off`. The standing rule and the enforcement message name the effective family and whether it was auto-detected or overridden.
+The footer shows the state permanently via `setStatus("cjk-guard", …)`, e.g. `cjk-guard: on · lang auto → latin`, `cjk-guard: on · lang han (override)`, or `cjk-guard: off`. The standing rule names the effective family and whether it was auto-detected or overridden; the enforcement message names the effective family.
 
 Language precedence: **`/cjk-guard lang` override > `CJK_GUARD_SCRIPT` env > auto-detection** from the dominant script family of the user's messages.
 

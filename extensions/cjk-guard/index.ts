@@ -9,6 +9,7 @@
 
 import type { ExtensionAPI, ExtensionContext } from "@earendil-works/pi-coding-agent";
 import {
+  correctionTarget,
   decideInputNormalization,
   DEFAULT_GUARD_STATE,
   dominantScriptFamily,
@@ -20,10 +21,12 @@ import {
   formatGuardStatusLine,
   GUARD_STATE_CUSTOM_TYPE,
   isEastAsianFamily,
+  languageClause,
   latestGuardState,
   normalizeEastAsianMechanical,
   parseGuardCommand,
   SCRIPT_FAMILIES,
+  type DominantScriptFamily,
   type EastAsianCharInfo,
   type GuardState,
   type ScanMessage,
@@ -34,12 +37,13 @@ const MAX_FORCED_CONTINUATIONS = 2;
 const MAX_LISTED_CHARS = 20;
 
 // The standing rule names the effective family and where it came from
-// (WP cjk-guard-controls); the rest of the sentence is unchanged.
-const buildStandingRule = (family: string, source: string): string =>
+// (WP cjk-guard-controls); "other" gets the family-agnostic phrasing via
+// languageClause. The rest of the sentence is unchanged.
+const buildStandingRule = (family: DominantScriptFamily, source: string): string =>
   "Scan every text you write — chat messages, files, code and comments — for " +
   "East Asian characters (Han, kana, Hangul, Bopomofo, fullwidth or compatibility " +
-  "forms, CJK punctuation). The user's language is " +
-  family +
+  "forms, CJK punctuation). The user's language " +
+  languageClause(family) +
   " in this session (" +
   source +
   "). " +
@@ -149,7 +153,7 @@ export default function cjkGuard(pi: ExtensionAPI) {
     return [
       "cjk-guard: your reply contains East Asian characters the user did not introduce:",
       ...lines,
-      `Correct these characters into ${family} (the user's language), or drop them, unless they are`,
+      `Correct these characters ${correctionTarget(family)}, or drop them, unless they are`,
       "intentional (quotes, translation). Do not repeat this message; output only the",
       "corrected reply.",
     ].join("\n");

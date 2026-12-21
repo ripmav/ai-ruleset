@@ -129,7 +129,7 @@ export function dominantScriptFamily(text: string): DominantScriptFamily {
 }
 
 // ---------------------------------------------------------------------------
-// Guard controls: session state, command parsing, status formatting
+// Guard controls: session state, command parsing, status + prompt phrasing
 // ---------------------------------------------------------------------------
 
 /** Session-level runtime state, persisted via appendEntry (see index.ts). */
@@ -233,6 +233,28 @@ export function formatGuardStatusDetail(state: GuardState, family: DominantScrip
     : `cjk-guard: on · language: auto → ${family} (detected)`;
 }
 
+/**
+ * Standing-rule clause for the user's language: a tracked family is named
+ * explicitly ("is latin"), but "other" (dominant script outside the tracked
+ * families) cannot be — "is other" would be nonsense — so it falls back to
+ * the family-agnostic pre-controls phrasing. Both prompt builders run only
+ * while the guard is active, so the family is known.
+ */
+export function languageClause(family: DominantScriptFamily): string {
+  return family === "other" ? "is not East Asian" : `is ${family}`;
+}
+
+/**
+ * Enforcement-message clause for the correction target: a tracked family is
+ * named with the "(the user's language)" gloss, "other" falls back to the
+ * family-agnostic phrasing (same rationale as languageClause).
+ */
+export function correctionTarget(family: DominantScriptFamily): string {
+  return family === "other"
+    ? "into the user's language"
+    : `into ${family} (the user's language)`;
+}
+
 // ---------------------------------------------------------------------------
 // Mechanical normalization (only applied while the guard is active)
 // ---------------------------------------------------------------------------
@@ -245,8 +267,12 @@ export interface InputNormalizationInput {
   storedFamily: DominantScriptFamily;
   /** Env override family (`CJK_GUARD_SCRIPT`), if set. */
   overrideFamily?: ScriptFamily;
-  /** Command override family (`/cjk-guard lang …`), if set; wins over everything. */
-  commandFamily?: ScriptFamily;
+  /**
+   * Command override family (`/cjk-guard lang …`), if set; wins over
+   * everything. `null` is accepted because the persisted state carries
+   * `ScriptFamily | null`; `??` treats it as unset.
+   */
+  commandFamily?: ScriptFamily | null;
 }
 
 /** Result of the input-handler normalization decision. */
