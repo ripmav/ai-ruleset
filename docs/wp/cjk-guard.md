@@ -1,0 +1,145 @@
+# WP: `cjk-guard` — Pi extension enforcing East Asian script correction
+
+- **Tier:** L (new feature, multi-file, acceptance criteria below)
+- **Branch:** `feat/cjk-guard` (from `main` @ `39e39fa`)
+- **Goal:** A Pi extension that enforces searching for East Asian script characters
+  (Han, kana, Hangul, fullwidth/compatibility forms) in the conversation and
+  correcting them according to the user's language.
+- **Request (verbatim, German):** "schreibe eine Extension für den Pi-Harness
+  (pi.dev) diese soll erzwingen nach asiatischen Schriftzeichen zu suchen und
+  diese mit zu korrigieren nach der Sprache des Users"
+
+## Interpretation (binding)
+
+The user's language is detected from their messages by dominant script family.
+When the user's script is **not** East Asian (e.g. Latin for German/English),
+East Asian characters are anomalies:
+
+1. **Mechanically safe** cases (fullwidth ASCII forms, ideographic space, CJK
+   punctuation with one unambiguous Latin equivalent) are corrected
+   automatically.
+2. **Real CJK characters** (Han/kana/Hangul) that the user never introduced are
+   flagged with their exact occurrences and the model is forced to correct them
+   into the user's language (bounded continuation — never an endless loop).
+3. A standing system-prompt rule makes the model scan **everything it writes**
+   (messages, files, code comments) for stray CJK and correct it — this covers
+   file work, which the extension cannot inspect generically.
+
+When the user's dominant script **is** East Asian (zh/ja/ko), the guard is
+inactive for that session turn — those characters are the user's language.
+
+## Scope (deliver exactly this)
+
+1. `extensions/cjk-guard/scan.ts` — pure detection/normalization module, **no**
+   pi imports (unit-testable with `node --test`).
+2. `extensions/cjk-guard/index.ts` — pi wiring (default-exported factory).
+3. `tests/cjk-guard/scan-test.ts` — `node:test` unit tests for `scan.ts`.
+4. `docs/tests/cjk-guard-test.md` — short doc: what is tested, how to run, how to extend.
+5. `README.md` — new **Extensions** section: purpose, behavior, configuration,
+   installation (pi package / copy to `~/.pi/agent/extensions/`), test command.
+6. `package.json` — add `extensions` to `files` (npm packaging); adjust
+   `description` to mention the extension.
+7. `docs/wp/cjk-guard.md` — this WP + task log (process artifact).
+
+## Binding behavior spec
+
+### Detection (`scan.ts`)
+
+- `dominantScriptFamily(text)`: majority family among letter characters —
+  `latin`, `cyrillic`, `greek`, `arabic`, `devanagari`, `thai`, `han`,
+  `hiragana`, `katakana`, `hangul`; `"other"` when letters exist but none of
+  these; `undefined` when the text has no letters. Fullwidth Latin letters
+  (U+FF21…) count as `latin` (their Unicode script).
+- Env override `CJK_GUARD_SCRIPT`: `auto` (default) or any family name above,
+  case-insensitive. Read in `index.ts` at factory time.
+- `isEastAsianFamily(f)`: `han | hiragana | katakana | hangul`.
+- Guard active ⇔ expected family is known and **not** East Asian.
+
+### Search set (East Asian characters)
+
+Regex (with `u` flag) covering: `\p{Script=Han}`, `\p{Script=Hiragana}`,
+`\p{Script=Katakana}`, `\p{Script=Hangul}`, `\p{Script=Bopomofo}`, and blocks
+U+2E80–U+2FDF, U+3000–U+31FF, U+FE30–U+FE6F, U+FF00–U+FFEF,
+U+1F200–U+1F2FF, U+1B000–U+1B0FF.
+
+### Mechanical normalization (only while guard active)
+
+| Input | Output |
+|-------|--------|
+| U+FF01–U+FF5E (fullwidth forms) | ASCII: code − 0xFEE0 |
+| U+3000 | space |
+| U+3001 、 | `,` |
+| U+3002 。 | `.` |
+| U+300C 「 / U+300D 」 | `"` |
+| U+300E 『 / U+300F 』 | `'` |
+| U+301C ～ | `~` |
+
+Applied to: user input via `input` transform; assistant text blocks via
+`message_end` message replacement (role and all other fields preserved).
+
+### Allowed-character set
+
+East Asian characters seen in **user messages** and **tool results** on the
+active branch are legitimate context (quotes, translations, reading tasks) and
+are never flagged in assistant replies. Rebuilt from
+`ctx.sessionManager.getBranch()` on `session_start` and `session_tree`;
+updated incrementally from `message_end` (roles `user`, `toolResult`).
+
+### Enforcement wiring (`index.ts`)
+
+- `input`: update profile (skip `source: "extension"` for profile updates),
+  build allowed set, mechanically normalize → `{ action: "transform", text }`
+  when changed.
+- `before_agent_start`: reset the per-turn continuation counter; while guard
+  active, set `event.systemPromptOptions.sections.cjk_guard` to a standing
+  rule: scan every text you write (messages, files, comments) for East Asian
+  characters; correct strays into the user's language unless intentional.
+  Delete the section when the guard is inactive.
+- `message_end`: assistant text → mechanical fix (replace message when
+  changed); remaining East Asian characters not in the allowed set are
+  collected as findings for the current run.
+- `agent_start`: reset current-run findings.
+- `agent_before_settle`: while guard active, if findings remain and the
+  per-turn forced-continuation count is < 2 → append a `custom_message` entry
+  (`customType: "cjk-guard"`, `display: true`) listing up to 20 distinct stray
+  characters with counts and instructing the model to correct them into the
+  user's language; return `{ entries, continue: true }` and increment the
+  counter. When the cap is reached and findings remain → one
+  `ctx.ui.notify(..., "warning")` (giving up), then stop enforcing for the turn.
+- `session_start` / `session_tree`: rebuild profile + allowed set from branch
+  entries; reset run state.
+
+### Out of scope
+
+- No commands, tools, flags, shortcuts, widgets, or custom UI beyond `notify`.
+- No new dependencies. No version bump. No changes to skills, catalog, hooks.
+- No scanning of tool-call inputs or file contents by the extension itself
+  (the standing prompt rule covers what the model writes).
+- No language-name detection beyond script family.
+
+## Acceptance criteria
+
+1. `node --test tests/cjk-guard/scan-test.ts` passes. Tests cover: family
+   detection (German→latin, Russian→cyrillic, Japanese text→East Asian family,
+   no letters→`undefined`, letters outside tracked families→`other`), stray
+   detection against an allowed set, the full mechanical normalization table,
+   text extraction from user/assistant/toolResult message shapes, and that
+   normalization removes every mechanical case from the search set.
+2. German user → assistant reply containing CJK absent from the user input →
+   correction instruction injected and at most 2 forced continuations, then a
+   warning; assistant reply containing only fullwidth forms → normalized
+   silently, no continuation.
+3. Japanese/Korean/Chinese user (dominant East Asian script) → guard inactive:
+   no transforms, no injected messages, no notify.
+4. User quotes CJK in their prompt (or a tool result contains CJK) → those
+   characters are allowed in replies, no enforcement.
+5. The extension loads in real pi without errors — evidence: smoke command +
+   observed output, or an explicit statement that it could not be verified and why.
+6. README Extensions section + `docs/tests/cjk-guard-test.md` exist and match
+   shipped behavior; `package.json` `files` includes `extensions`.
+7. Diff contains nothing outside the scope above (no scope creep).
+
+## Task log
+
+- L-1 (orchestrator): branch `feat/cjk-guard` created from `main` @ `39e39fa`;
+  WP written; git identity verified as `ripmav-bot[bot]`.
