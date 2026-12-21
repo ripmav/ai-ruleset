@@ -160,3 +160,9 @@ updated incrementally from `message_end` (roles `user`, `toolResult`).
   enforcement entry injected, final answer corrected to German; a Japanese prompt
   left the guard inactive (0 prompt sections, 0 injected entries). Smoke session
   files and temp logs removed.
+- L-3 (orchestrator): verified implementer run 6674bdc9 — commit `4e3c49d` pushed to
+  origin/feat/cjk-guard, identity ripmav-bot[bot]; re-ran
+  `node --test tests/cjk-guard/scan-test.ts` → 25 pass / 0 fail; remote ref equals
+  local head; clean tree. Not checked (per implementer report): fullwidth-only live
+  run, cap/warning path in real pi, session_tree rebuild, tsc type-check. Launching
+  completeness review (round 1, fresh read-only run).
