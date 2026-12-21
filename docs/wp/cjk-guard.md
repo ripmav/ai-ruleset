@@ -204,3 +204,33 @@ updated incrementally from `message_end` (roles `user`, `toolResult`).
 - L-5 (orchestrator): re-ran tests at `c98b78a` → 31 pass / 0 fail; remote =
   local head; clean tree. Launching completeness re-review (round 2, fresh
   read-only run).
+- L-6 (implementer, bug round): bug-review verdict "2 bugs" — both findings
+  CONFIRMED against the code, both fixed per the orchestrator decisions.
+  Bug 1 [MED] confirmed by reproduction: `contextAround` slices at UTF-16
+  code-unit offsets, so astral pairs can be cut in half — the reviewer trace
+  `"aaaaaaaaaa𠮷bbbbbbbbbbb漢字"` yielded `"\udfb7bbbbbbbbbbb漢字"` for 漢
+  (lone low surrogate; 漢 at code-unit index 23, slice start 11), and an
+  astral pair straddling `end` left an orphaned high half
+  (`"漢xxxxxxxxxxx\ud842"`). Fixed inside `contextAround` per the reviewer's
+  minimal fix: both slice boundaries snap to code-point edges (pull the high
+  surrogate in when `start` lands on a low half; drop it when `end` does).
+  Tests T-32/T-33 pin the exact trace and the end-boundary case, checking
+  every code unit of every snippet for lone surrogates. Bug 2 [LOW,
+  efficiency] confirmed at the cited lines (whole-session profile recomputed
+  per call; call sites `before_agent_start`/`message_end`/`agent_before_settle`,
+  repeated `join` in `input`). Implemented ONLY the orchestrator-approved
+  `message_end` fast path: an assistant message whose text contains no East
+  Asian character returns before `guardActive()` (nothing to normalize, no
+  possible findings); behavior identical for messages that do contain them.
+  Profile memoization NOT implemented (rejected: stale-cache bug class);
+  accepted residual risk recorded as a one-line comment at `expectedFamily`.
+  Test T-34 pins the scan-level prerequisites (no East Asian chars → identity
+  normalization, empty char and stray results); the index.ts fast-path wiring
+  itself stays covered by the smoke runs, not by unit tests. Reviewer
+  questions (session-wide vs per-message profile, "other"→active,
+  dirty-earlier-message continuation, 20-char truncation, latin tie-break,
+  upper-boundary test gap, /reload env staleness, doc table ordering):
+  acknowledged as accepted/spec-conformant per orchestrator — no action.
+  Verification: `node --test tests/cjk-guard/scan-test.ts` → 34 pass / 0 fail;
+  smoke `pi -e ./extensions/cjk-guard/index.ts --no-session --print "Antworte
+  nur mit OK"` → exit 0, stdout `OK`, empty stderr.

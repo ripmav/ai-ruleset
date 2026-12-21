@@ -273,6 +273,72 @@ test("findStrayEastAsianChars: empty allowed set flags everything", () => {
   assert.deepEqual(strays, ["漢", "字"]);
 });
 
+// --- context snippets: code-point safety (surrogate pairs) -------------------
+
+/** True when `s` contains at least one unpaired (lone) surrogate code unit. */
+function hasLoneSurrogate(s: string): boolean {
+  for (let i = 0; i < s.length; i++) {
+    const code = s.charCodeAt(i);
+    if (code >= 0xd800 && code <= 0xdbff) {
+      const next = s.charCodeAt(i + 1); // NaN past the end → unpaired
+      if (!(next >= 0xdc00 && next <= 0xdfff)) return true;
+    } else if (code >= 0xdc00 && code <= 0xdfff) {
+      const prev = s.charCodeAt(i - 1); // NaN before the start → unpaired
+      if (!(prev >= 0xd800 && prev <= 0xdbff)) return true;
+    }
+  }
+  return false;
+}
+
+test("findEastAsianChars: context snippet is code-point safe when an astral pair precedes the flagged char (start boundary)", () => {
+  // Regression (bug round): 𠮷 (U+20BB7) ends 12 code units before 漢, so a
+  // code-unit slice started on the LOW surrogate of the pair.
+  const text = "aaaaaaaaaa\u{20BB7}bbbbbbbbbbb漢字";
+  const infos = findEastAsianChars(text);
+  const han = infos.find((info) => info.char === "漢");
+  assert.ok(han, "漢 must be found");
+  assert.ok(han!.context.includes("\u{20BB7}"), "the astral pair stays intact");
+  assert.ok(han!.context.includes("漢"));
+  for (const info of infos) {
+    assert.equal(
+      hasLoneSurrogate(info.context),
+      false,
+      `lone surrogate in snippet for ${info.char}`,
+    );
+  }
+});
+
+test("findEastAsianChars: context snippet is code-point safe when an astral pair straddles the end boundary", () => {
+  // 漢 at index 0: end = 0 + 1 + CONTEXT_RADIUS(12) = 13 lands on the LOW
+  // surrogate of 𠮷, so a code-unit slice ended with an orphaned HIGH half.
+  const text = "漢" + "x".repeat(11) + "\u{20BB7}" + "yyyyy";
+  const infos = findEastAsianChars(text);
+  const han = infos.find((info) => info.char === "漢");
+  assert.ok(han, "漢 must be found");
+  // The snippet stops before the astral pair instead of cutting it in half.
+  assert.equal(han!.context, "漢" + "x".repeat(11));
+  for (const info of infos) {
+    assert.equal(
+      hasLoneSurrogate(info.context),
+      false,
+      `lone surrogate in snippet for ${info.char}`,
+    );
+  }
+});
+
+// --- message_end fast path prerequisites --------------------------------------
+
+test("message_end fast path prerequisites: text without East Asian chars yields identity normalization and empty results", () => {
+  // index.ts skips message_end entirely (before guardActive) when the message
+  // has no East Asian character; these scan-level guarantees make that safe:
+  // nothing to normalize, nothing to report.
+  const text = "Plain ASCII, digits 42, umlauts äöü — nothing East Asian here.";
+  assert.equal(EAST_ASIAN_SEARCH_RE.test(text), false);
+  assert.equal(normalizeEastAsianMechanical(text), text); // identity
+  assert.deepEqual(findEastAsianChars(text), []);
+  assert.deepEqual(findStrayEastAsianChars(text, new Set()), []);
+});
+
 // --- structural text extraction ----------------------------------------------
 
 test("extractMessageText: user message with plain string content", () => {

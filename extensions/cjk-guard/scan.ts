@@ -226,8 +226,15 @@ export interface EastAsianCharInfo {
 const CONTEXT_RADIUS = 12;
 
 function contextAround(text: string, index: number, char: string): string {
-  const start = Math.max(0, index - CONTEXT_RADIUS);
-  const end = Math.min(text.length, index + char.length + CONTEXT_RADIUS);
+  // `index` and the radius are UTF-16 code-unit offsets, but the slice must
+  // not cut a surrogate pair in half: snap both boundaries to code-point
+  // edges so snippets never carry a lone surrogate.
+  const isLowSurrogate = (s: string, i: number): boolean =>
+    i > 0 && s.charCodeAt(i) >= 0xdc00 && s.charCodeAt(i) <= 0xdfff;
+  let start = Math.max(0, index - CONTEXT_RADIUS);
+  if (isLowSurrogate(text, start)) start -= 1; // pull the pair's high surrogate in
+  let end = Math.min(text.length, index + char.length + CONTEXT_RADIUS);
+  if (isLowSurrogate(text, end)) end -= 1; // drop the orphaned high surrogate
   return text
     .slice(start, end)
     .replace(/\s+/g, " ")

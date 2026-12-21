@@ -15,7 +15,10 @@ tsconfig, and no dependencies. The tests cover the WP acceptance criterion 1:
 script-family detection, the East Asian search regex, the full mechanical
 normalization table, stray-vs-allowed detection, and structural text extraction
 for the user/assistant/toolResult message shapes — plus the input-normalization
-gate (effective family = env override → current text → stored profile; AC2/AC3).
+gate (effective family = env override → current text → stored profile; AC2/AC3),
+context-snippet code-point safety (surrogate pairs at snippet boundaries), and
+the `message_end` fast-path prerequisites (text without East Asian characters →
+identity normalization, empty search and stray results). 34 tests in total.
 
 | ID   | Scenario                                          | Input / setup                                             | Expected result                                             | Test name                                                       |
 | ---- | ------------------------------------------------- | --------------------------------------------------------- | ----------------------------------------------------------- | --------------------------------------------------------------- |
@@ -50,6 +53,9 @@ gate (effective family = env override → current text → stored profile; AC2/A
 | T-29 | Gate: no letters, no profile                  | `１２３ ４５６`, no stored profile                        | `undefined`, `normalize: false`                             | decideInputNormalization: no letters and no stored profile …     |
 | T-30 | Gate: override wins over text                 | override `latin` + Japanese / override `han` + Latin      | override direction wins both ways                          | decideInputNormalization: override wins over the text family     |
 | T-31 | Gate: letterless text → stored profile        | textFamily `undefined`, stored `hiragana` / `latin`       | follows the stored profile                                  | decideInputNormalization: text without letters falls back …      |
+| T-32 | Context: astral pair before flagged char      | `aaaaaaaaaa𠮷bbbbbbbbbbb漢字`                      | snippet for 漢 free of lone surrogates, pair intact         | findEastAsianChars: context snippet is code-point safe when an astral pair precedes … |
+| T-33 | Context: astral pair straddling the end       | `漢` + 11×`x` + `𠮷` + `yyyyy`                   | snippet for 漢 = `漢xxxxxxxxxxx`; no lone surrogates        | findEastAsianChars: context snippet is code-point safe when an astral pair straddles … |
+| T-34 | Fast path: no East Asian characters           | ASCII/Latin-1 text without East Asian chars              | regex no-match ⇒ identity normalization, empty results      | message_end fast path prerequisites: …                           |
 
 ## Extending
 

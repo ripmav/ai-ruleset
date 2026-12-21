@@ -11,6 +11,7 @@ import type { ExtensionAPI, ExtensionContext } from "@earendil-works/pi-coding-a
 import {
   decideInputNormalization,
   dominantScriptFamily,
+  EAST_ASIAN_SEARCH_RE,
   extractMessageText,
   findEastAsianChars,
   findStrayEastAsianChars,
@@ -53,6 +54,7 @@ export default function cjkGuard(pi: ExtensionAPI) {
   let forcedContinuations = 0;
   let gaveUp = false;
 
+  // No memoization by decision: avoids stale-cache bugs; KB-scale user text keeps the recompute sub-ms.
   const expectedFamily = () =>
     overrideFamily ?? dominantScriptFamily(userTexts.join("\n"));
 
@@ -164,6 +166,9 @@ export default function cjkGuard(pi: ExtensionAPI) {
   pi.on("message_end", (event) => {
     const message = event.message;
     if (message.role === "assistant") {
+      // Fast path: no East Asian character at all → nothing to normalize and
+      // no possible findings; skip the profile recompute entirely.
+      if (!EAST_ASIAN_SEARCH_RE.test(extractMessageText(message as ScanMessage))) return;
       if (!guardActive()) return;
       // Mechanical fix on text blocks only; thinking/toolCall blocks untouched.
       const blocks = Array.isArray(message.content) ? message.content : [];
