@@ -246,3 +246,20 @@ updated incrementally from `message_end` (roles `user`, `toolResult`).
   recorded as one-line comment), test T-34. Commit `fee00b5`, pushed; 34/34
   tests pass (orchestrator re-run); P1 probe re-run: lone surrogates gone.
   Launching bug re-review (round 2, fresh read-only run).
+- L-8 (orchestrator): bug re-review round 2 verdict **CLEAN** (fresh read-only
+  run 01a298d9, head `153e2d2`). Bug-1 closure: closed — `contextAround` snaps
+  both slice boundaries to code-point edges, no well-formed input yields a lone
+  surrogate, T-32/T-33 non-vacuous (fail against the old code-unit slice),
+  `hasLoneSurrogate` correct. Bug-2 closure: closed — fast path is the first
+  statement of the assistant branch before `guardActive()`, skipping is
+  behavior-identical in both directions, residual comment present at
+  `expectedFamily`, no memoization per the binding decision. No new bugs.
+  One awareness question (not a finding): T-34 pins the scan-level
+  prerequisites but not the index.ts fast-path wiring itself — unit tests
+  cannot import pi; consistent with the established architecture, no action.
+  Final verification at `153e2d2`: `node --test tests/cjk-guard/scan-test.ts`
+  → 34 pass / 0 fail; smoke load `pi -e ./extensions/cjk-guard/index.ts
+  --no-session --print "Antworte nur mit OK"` → exit 0, stdout `OK`, empty
+  stderr; remote = local head; clean tree. All 7 acceptance criteria met.
+  **WP complete** — dev cycle finished (implementer → completeness r1/r2 →
+  bug r1/fix/r2); PR opened against `main`, merge stays with the user.
