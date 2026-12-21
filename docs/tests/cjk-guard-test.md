@@ -22,9 +22,12 @@ East Asian characters → identity normalization, empty search and stray results
 The `cjk-guard-controls` WP adds T-35+ for the runtime controls: command
 parsing (every action, case-insensitivity, every strict-usage case), state
 restore (default, last-wins, malformed skipped, foreign customTypes ignored),
-both pinned status formatters (all four states each), and the normalization
-precedence chain including backward compatibility of `decideInputNormalization`.
-47 tests in total.
+both pinned status formatters (all four states each), the normalization
+precedence chain including backward compatibility of `decideInputNormalization`
+and the current-text-over-stored leg pinned in both directions, and the
+prompt-phrasing helpers (`languageClause` / `correctionTarget`: tracked
+families named verbatim, family-agnostic fallback for the untracked `other`
+family). 50 tests in total.
 
 | ID   | Scenario                                          | Input / setup                                             | Expected result                                             | Test name                                                       |
 | ---- | ------------------------------------------------- | --------------------------------------------------------- | ----------------------------------------------------------- | --------------------------------------------------------------- |
@@ -68,13 +71,16 @@ precedence chain including backward compatibility of `decideInputNormalization`.
 | T-38 | Command: lang family + auto                   | `lang latin` / `lang HAN` / `lang Hangul` / `lang AUTO`  | setLanguage (family) / autoLanguage                         | parseGuardCommand: lang <family> case-insensitive …              |
 | T-39 | Command: strict usage cases                   | unknown subcommand, `lang` alone, unknown family, extra tokens | `usage` (empty args stays `status`)                    | parseGuardCommand: strict — unknown subcommand … → usage         |
 | T-40 | State: absent → defaults                      | `[]`, message + foreign customType entries               | `{ enabled: true, langOverride: null }`                     | latestGuardState: no entries → defaults (on + auto)              |
-| T-41 | State: last valid entry wins                  | three cjk-guard-state entries interleaved with a message | the last entry's state                                      | latestGuardState: last valid entry wins                          |
-| T-42 | State: malformed data skipped                 | missing/unknown/invalid fields, malformed-then-valid     | default; valid entry after malformed still wins             | latestGuardState: malformed data is skipped …                    |
+| T-41 | State: last valid entry wins                  | three cjk-guard-state entries (first ≠ middle ≠ last) interleaved with a message | the last entry's state — a first-/middle-wins impl fails | latestGuardState: last valid entry wins |
+| T-42 | State: malformed data skipped                 | missing/unknown/invalid fields, malformed-then-valid, valid-then-malformed | default; the valid entry wins in both orderings | latestGuardState: malformed data is skipped …                    |
 | T-43 | Footer: the four pinned short forms           | on+auto known/`other`/undefined, on+override, off        | pinned `cjk-guard: …` strings                               | formatGuardStatusLine: the four pinned short forms               |
 | T-44 | Notify: the four pinned long forms            | on+auto known/no letters, on+override, off               | pinned `cjk-guard: …` strings                               | formatGuardStatusDetail: the four pinned long forms              |
 | T-45 | Gate: command override wins over everything   | command `latin` + East Asian text + stored han (and reverse) | effective = command family, both directions              | decideInputNormalization: command override wins over env …       |
 | T-46 | Gate: env override without command override   | East Asian text, stored han, env `latin`                 | `latin`, `normalize: true`                                  | decideInputNormalization: env override wins over text …          |
 | T-47 | Gate: backward compatibility                  | pre-controls call shapes, no `commandFamily`             | identical results to the shipped decision                   | decideInputNormalization: backward compatible …                  |
+| T-48 | Gate: current text beats stored profile       | text `hiragana` + stored `latin` / text `latin` + stored `hiragana`, no override | follows the text family, both directions             | decideInputNormalization: current text wins over the stored profile |
+| T-49 | Phrasing: standing-rule clause                | every tracked family + `other`                           | `is {family}` verbatim; `other` → `is not East Asian`       | languageClause: every tracked family is named verbatim …         |
+| T-50 | Phrasing: correction-target clause            | every tracked family + `other`                           | `into {family} (the user's language)`; `other` → `into the user's language` | correctionTarget: every tracked family is named verbatim … |
 
 ## Extending
 

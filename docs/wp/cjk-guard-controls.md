@@ -263,3 +263,26 @@ present (print mode) — guard if needed; the smoke run proves it.
   index.ts:216-217 (pre-existing from PR #18, comment-only, outside this delta);
   docs T-36 row abbreviation. Launching fixer round (fresh implementation run,
   verdict verbatim + decisions; max 2 fix rounds, this is 1).
+- L-4 (fixer, run 72a14a23-48ad-4d19-aeaf-9b7aa02148c8@1): all four findings
+  re-verified at `93080a0` (all confirmed) and fixed. (1) T-41 last state
+  entry changed to `{enabled: true, langOverride: null}` so first ≠ middle ≠
+  last — a first-/middle-wins impl now fails it (mutation-checked); T-42 gains
+  the `[valid, malformed]` ordering assertion (valid entry survives a trailing
+  malformed one). (2) New test pins the text>stored precedence leg both
+  directions (text hiragana/stored latin → no normalize; text latin/stored
+  hiragana → normalize); the stored>text swap mutation fails it. (3) README
+  marking sentence split: the standing rule names family + source, the
+  enforcement message names the family only. (4) New pure scan.ts helpers
+  `languageClause` / `correctionTarget` carry the family-agnostic "other"
+  fallback (pre-controls phrasing, source token kept in the standing rule);
+  index.ts builders consume them — named-family prose verified byte-identical
+  for all ten families, footer formatters untouched; both helpers' branches
+  unit-tested (T-49/T-50, mutation-checked). Type question: `commandFamily`
+  widened to `ScriptFamily | null` in InputNormalizationInput (runtime
+  unchanged — `??` already treated null as nullish; type-only, not
+  runtime-testable). Gates: `node --test tests/cjk-guard/scan-test.ts` → 50
+  pass / 0 fail (47 old green, T-41/T-42 strengthened, T-48..T-50 new);
+  smoke → exit 0, stdout OK, empty stderr. NOT checked: no tsc type-check
+  exists in the repo (no tsconfig); the "other" prose is verified at helper
+  level only (index.ts builders are not unit-importable — pi imports); no
+  live run with an untracked-script user profile.
