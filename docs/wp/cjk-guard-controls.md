@@ -161,6 +161,21 @@ present (print mode) — guard if needed; the smoke run proves it.
   Qwen4.0 35B (Solheim), reasoning high, tool pi; git identity `ripmav-bot[bot]`.
   Launch path: **A** (native `subagent` tool; the session is interactive, matching
   the cjk-guard cycle). Next: fresh implementer run.
+- L-2 (orchestrator): launched implementer run `9c57dc9e-cbe0-460e-a0b1-5bfe2db753d2@1`
+  (profile implementation, brief inline, model solheim/qwen4-35b-a3b high); settled
+  after 85 tool calls. Orchestrator verification at `90052d5`: commits `76a07a3`
+  (feat) + `90052d5` (docs) pushed, remote = local, clean tree, identity
+  ripmav-bot[bot] + Assisted-by footers correct; `node --test
+  tests/cjk-guard/scan-test.ts` → **47 pass / 0 fail** (re-run); smoke
+  `pi -e ./extensions/cjk-guard/index.ts --no-session --print "Antworte nur mit OK"`
+  → exit 0, stdout `OK`, empty stderr; `git diff --stat 17257b2..HEAD` = exactly the
+  six in-scope files (README, test doc, WP log, index.ts, scan.ts, scan-test.ts).
+  Implementer reported 4 interpretation notes (factory-init refresh → session_start;
+  env override reports as "auto-detected" in the standing-rule source token; AC2
+  "byte-identical" = gating behavior, standing-rule text changes per spec; completions
+  without `auto`) and an unverified list (real-TUI footer rendering, session_tree/fork
+  restore live-drive, give-up path re-trigger, autocomplete UX, no tsc type-check).
+  Launching completeness review round 1 (fresh read-only run).
 - L-2 (implementer, fresh run): scope implemented as specified.
   `scan.ts`: GuardState + DEFAULT_GUARD_STATE, GUARD_STATE_CUSTOM_TYPE,
   parseGuardCommand (strict, case-insensitive), latestGuardState (last valid
