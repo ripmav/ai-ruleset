@@ -161,3 +161,48 @@ present (print mode) — guard if needed; the smoke run proves it.
   Qwen4.0 35B (Solheim), reasoning high, tool pi; git identity `ripmav-bot[bot]`.
   Launch path: **A** (native `subagent` tool; the session is interactive, matching
   the cjk-guard cycle). Next: fresh implementer run.
+- L-2 (implementer, fresh run): scope implemented as specified.
+  `scan.ts`: GuardState + DEFAULT_GUARD_STATE, GUARD_STATE_CUSTOM_TYPE,
+  parseGuardCommand (strict, case-insensitive), latestGuardState (last valid
+  wins; foreign customTypes and malformed data skipped), formatGuardStatusLine /
+  formatGuardStatusDetail (pinned strings), decideInputNormalization gains the
+  optional `commandFamily` (precedence command > env > text > stored,
+  backward compatible). `index.ts`: session state persisted via
+  `pi.appendEntry("cjk-guard-state", …)`, restored in rebuildFromBranch
+  (session_start + session_tree); `/cjk-guard` registered with description +
+  getArgumentCompletions (status/on/off/lang + families, per the pinned list);
+  `setStatus("cjk-guard", …)` refreshed in rebuildFromBranch, every command
+  change, and before_agent_start; guardActive includes `state.enabled`; disabled
+  early-returns in input (after the unconditional addToAllowed) and in the
+  message_end assistant branch (before the fast path); standing rule and
+  enforcement content name the effective family + source.
+  Interpretation notes (no silent deviation): (1) the extension factory
+  receives only `pi` — no ctx — so the "factory init" status refresh is covered
+  by session_start, which fires immediately after load; (2) the standing-rule
+  source token "user override" counts the command override only; the env
+  override reports as "auto-detected" (the spec's binary choice and the status
+  strings define "user override" as the command-level one); (3) AC2
+  "byte-identical" read as identical gating/decision behavior — the standing-
+  rule sentence itself changes by explicit spec; (4) completions follow the
+  pinned list exactly (`auto` is not a completion token).
+  Verification: `node --test tests/cjk-guard/scan-test.ts` → 47 pass / 0 fail
+  (34 old unchanged + 13 new, T-35..T-47); smoke
+  `pi -e ./extensions/cjk-guard/index.ts --no-session --print "Antworte nur mit
+  OK"` → exit 0, stdout `OK`, empty stderr. Command handlers WERE exercised
+  live (AC4 asked for an attempt): drove pi RPC mode via a scratch script —
+  get_commands shows the registration; every pinned notify string observed
+  (status/on/off/lang set/lang auto/usage warnings incl. `lang auto auto`);
+  setStatus events observed (`on · lang auto → latin`, `off`, `on · lang han
+  (override)`); persistence verified across processes: session file carries the
+  `cjk-guard-state` entries, a resumed session restores off+han and shows the
+  off long form, `on`/`lang auto` then behave per spec; a fresh session starts
+  at defaults. Enforcement matrix live: guard off → ありがとう reply stays,
+  no enforcement entries, system message patches `cjk_guard: null` (section
+  removed); `on` after `off` → two forced continuations with
+  "Correct these characters into latin (the user's language)"; `lang han` for
+  the Latin user → guard inactive again (section removed, no enforcement).
+  NOT verified: real-TUI footer rendering (setStatus verified via RPC events,
+  not visually in a terminal); session_tree/fork restore specifically (same
+  rebuildFromBranch path as the verified session_start restore); the give-up
+  warning path (untouched shipped code); autocomplete UX in the TUI editor.
+  Next: completeness review.
