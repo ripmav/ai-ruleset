@@ -143,3 +143,20 @@ updated incrementally from `message_end` (roles `user`, `toolResult`).
 
 - L-1 (orchestrator): branch `feat/cjk-guard` created from `main` @ `39e39fa`;
   WP written; git identity verified as `ripmav-bot[bot]`.
+- L-2 (implementer): implemented the extension per the WP. Added
+  `extensions/cjk-guard/scan.ts` (pure module, no pi imports: search regex from
+  script properties + block ranges, `dominantScriptFamily`, `isEastAsianFamily`,
+  mechanical normalization, `findEastAsianChars`, stray finder, structural text
+  extraction) and `extensions/cjk-guard/index.ts` (default factory wiring
+  `input`, `before_agent_start`, `message_end`, `agent_start`,
+  `agent_before_settle`, `session_start`, `session_tree`; `CJK_GUARD_SCRIPT`
+  override read at factory time). Added `tests/cjk-guard/scan-test.ts`
+  (25 tests), `docs/tests/cjk-guard-test.md`, README Extensions section,
+  `extensions` in `package.json` `files` + description. Verification:
+  `node --test tests/cjk-guard/scan-test.ts` → 25 pass / 0 fail; smoke load
+  `pi -e ./extensions/cjk-guard/index.ts --print "Antworte nur mit OK"` → exit 0,
+  empty stderr. End-to-end in real pi: German prompt quoting 林檎 made the model
+  emit stray 相应 — 林檎 was allowed (user-quoted), 相应 was flagged and the
+  enforcement entry injected, final answer corrected to German; a Japanese prompt
+  left the guard inactive (0 prompt sections, 0 injected entries). Smoke session
+  files and temp logs removed.

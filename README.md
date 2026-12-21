@@ -29,7 +29,10 @@ pi install npm:@ripmav/ai-ruleset             # after publishing to npm
 ```
 
 The root `package.json` (keyword `pi-package`) makes the repo a Pi package;
-`skills/` is discovered by convention, no `pi` manifest needed. The version
+`skills/` is discovered by convention, no `pi` manifest needed. The package now
+also ships an extension: `extensions/` is discovered by convention too, so
+`pi install git:github.com/ripmav/ai-ruleset` installs `cjk-guard` as well (see
+[Extensions](#extensions)). The version
 is kept in sync with `.claude-plugin/plugin.json`. Publishing to npm needs
 the `@ripmav` scope — the unscoped name `ai-ruleset` is taken on npm.
 
@@ -97,3 +100,19 @@ Harnesses without skills support only get the `AGENTS.md` core rules.
 | `compact-comments` | Writing or editing code with comments and tidying comments: keep only reason, constraint or reference; delete comments that restate code or contradict it. |
 
 **External dependencies of a skill.** A skill may reference something outside `skills/` — another skill, a CLI extension, a tool. Never assume it is installed: name it, mark whether it is `REQUIRED`, and give the install pointer plus what to do without it. `writing-skills` inlines the TDD cycle it needs and points at [superpowers](https://github.com/obra/superpowers#installation) only as an optional deep dive; `stacked-prs` works through the REST API when the `gh-stack` extension is missing.
+
+## Extensions
+
+`extensions/cjk-guard/` is a Pi extension that enforces searching for East Asian script characters (Han, kana, Hangul, fullwidth/compatibility forms, CJK punctuation) in the conversation and correcting them into the user's language. The user's language is detected from the dominant script family of their messages; when it is not East Asian (e.g. German or English), East Asian characters are anomalies, handled in three layers:
+
+1. **Mechanical fix** — fullwidth ASCII forms, the ideographic space, and CJK punctuation with one unambiguous Latin equivalent are silently normalized in user input and assistant replies.
+2. **Bounded continuation** — Han/kana/Hangul characters the user never introduced are listed with counts and the model is forced to correct them into the user's language: at most 2 forced continuations per turn, then one warning and no further enforcement for the turn. Characters the user quoted or that appear in tool results form an allowed set and are never flagged.
+3. **Standing prompt rule** — a system-prompt section tells the model to scan everything it writes — messages, files, code comments — for stray East Asian characters and correct them, covering the file work the extension cannot inspect itself.
+
+The `CJK_GUARD_SCRIPT` env var overrides detection: `auto` (default) or a script family name (`latin`, `cyrillic`, `greek`, `arabic`, `devanagari`, `thai`, `han`, `hiragana`, `katakana`, `hangul`), case-insensitive; invalid values fall back to `auto`. Spec and task log: `docs/wp/cjk-guard.md`.
+
+Installation: as part of this Pi package (`pi install git:github.com/ripmav/ai-ruleset` discovers `extensions/`), or copy `extensions/cjk-guard/` to `~/.pi/agent/extensions/`. Test the detection module (Node ≥ 23.6, no dependencies):
+
+```bash
+node --test tests/cjk-guard/scan-test.ts
+```
