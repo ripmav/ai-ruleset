@@ -233,3 +233,33 @@ present (print mode) — guard if needed; the smoke run proves it.
   rebuildFromBranch path as the verified session_start restore); the give-up
   warning path (untouched shipped code); autocomplete UX in the TUI editor.
   Next: completeness review.
+- L-4 (orchestrator): bug review r1 run `39529b63-a5e8-4ed4-940f-afe80a40028b@1`
+  (review profile, read-only, hand-derived probes) settled: **VERDICT: 4 bugs**, all
+  LOW. Orchestrator confirmed ALL FOUR against the code (own reads at `009d40b`):
+  1. T-41 vacuous for last-wins (first == last state entry `{false,null}`; a
+     first-wins impl passes all 47 tests); `[valid, malformed]` ordering untested.
+  2. text>stored precedence leg unpinned (scan.ts:274 chain; no test with
+     text≠stored and no override; a swap passes everything and would mangle a
+     Latin user's pasted translation source).
+  3. README marking sentence overclaims: enforcement message (index.ts:152) names
+     the family but no source token (AC5 doc-match).
+  4. "other" family → broken prose ("The user's language is other in this session",
+     "into other (the user's language)"); SCRIPT_FAMILIES excludes "other" so it
+     only arises from detection, and guardActive treats it as active (accepted
+     residual since PR #18) — pre-delta phrasing was family-agnostic and correct;
+     delta-introduced prose regression.
+  Decisions: 1–3 fix as proposed (test discriminator + `[valid,malformed]`
+  assertion; precedence test both directions; README sentence split). 4 FIX with
+  orchestrator design: family-agnostic fallback for "other" in BOTH builders
+  (standing rule: pre-delta "not East Asian" clause + source token; enforcement:
+  pre-delta "the user's language" clause); extract the phrasing decision into pure
+  scan.ts helpers so both branches are unit-testable; named-family strings stay
+  byte-identical; footer formatters unchanged ("other" is factual there). Type
+  question (commandFamily?: ScriptFamily receives ScriptFamily|null — runtime ok,
+  latent strict-tsc break): FIX, widen to `ScriptFamily | null`.
+  Residuals recorded, no action: env-forced family labeled "auto-detected"
+  (completeness + bug review concur); mid-turn off→on stale-findings continuation
+  (bounded by the unchanged 2-per-turn cap, findings still real); stale comment
+  index.ts:216-217 (pre-existing from PR #18, comment-only, outside this delta);
+  docs T-36 row abbreviation. Launching fixer round (fresh implementation run,
+  verdict verbatim + decisions; max 2 fix rounds, this is 1).
