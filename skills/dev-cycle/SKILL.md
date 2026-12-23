@@ -148,6 +148,10 @@ PR open (**never merged** — user gate) + **all** CI checks of the PR green + l
 - One task = one branch/PR; stacked work → `stacked-prs` skill.
 - Attribution footer: check the model via `env` (e.g. `PI_*`) — **never assume**.
 - Task-log entry per cycle phase, if the project keeps a log.
+- **Multi-story orchestration:** when one session drives several stories, keep a small
+  cross-story state file (current story + phase, open PRs, next story, running subagent
+  ids, follow-ups) and **read it before each story switch, write it after**. The per-story
+  task log does not carry cross-story state, and a long session context is not a memory.
 - Reviewers read-only; never touch other worktrees/branches of the repo; clean up temp
   artifacts you created.
 
