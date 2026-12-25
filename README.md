@@ -94,6 +94,8 @@ Harnesses without skills support only get the `AGENTS.md` core rules.
 | `go-guidelines` | Writing, editing and designing Go code: ground rules, design defaults, naming, architecture, idioms. |
 | `go-testing`    | Writing, changing and running Go tests.                                                              |
 | `go-precommit`  | Mandatory Go checklist before every commit, Go version bumps, module and tooling upkeep.             |
+| `typescript-guidelines` | Writing, editing and designing TypeScript code: latest-compiler defaults, Node-native execution, tsconfig/migration pitfalls, type-modelling defaults and version-gated idioms (5.x – 7.1). |
+| `typescript-testing`  | Writing, changing and running TypeScript tests: node --test with native .ts execution, fake timers, fakes vs mocks, snapshots, coverage thresholds, flake detection. |
 | `docker-images` | Creating, changing, building and testing Dockerfiles and container images.                           |
 | `stacked-prs`   | Stacked GitHub PRs and fixes on an existing PR. CLI mechanics come from the external `gh-stack` gh extension. |
 | `writing-skills` | Creating, editing or verifying skills: TDD for process documentation, subagent pressure tests, layout and reference files. |

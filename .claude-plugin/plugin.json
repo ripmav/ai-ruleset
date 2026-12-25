@@ -1,12 +1,12 @@
 {
   "name": "ai-ruleset",
   "displayName": "ai-ruleset",
-  "version": "0.3.1",
-  "description": "Task-specific rules for AI coding agents as Agent Skills: dev cycle, Go guidelines/testing/pre-commit, Docker images, stacked PRs, skill authoring.",
+  "version": "0.4.0",
+  "description": "Task-specific rules for AI coding agents as Agent Skills: dev cycle, Go guidelines/testing/pre-commit, TypeScript guidelines/testing, Docker images, stacked PRs, skill authoring.",
   "author": {
     "name": "ripmav",
     "url": "https://github.com/ripmav"
   },
   "repository": "https://github.com/ripmav/ai-ruleset",
-  "keywords": ["skills", "rules", "go", "docker", "agents", "workflow"]
+  "keywords": ["skills", "rules", "go", "typescript", "docker", "agents", "workflow"]
 }
