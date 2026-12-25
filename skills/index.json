@@ -9,7 +9,7 @@
     },
     {
       "name": "dev-cycle",
-      "version": "e9044515c9e6",
+      "version": "e9518ac03fd6",
       "files": [
         "SKILL.md",
         "references/briefs/bug-review.md",
@@ -63,6 +63,15 @@
       "version": "ea0da5f3eec4",
       "files": [
         "SKILL.md"
+      ]
+    },
+    {
+      "name": "typescript-guidelines",
+      "version": "e6bff3f0c048",
+      "files": [
+        "SKILL.md",
+        "references/modern-idioms.md",
+        "references/tsconfig-tooling.md"
       ]
     },
     {

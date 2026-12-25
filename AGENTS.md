@@ -80,6 +80,10 @@ Use these skills (they are the single source of the Go rules):
 - When writing, changing or running Go tests: `go-testing`.
 - **Before every commit and before reporting Go work as finished: `go-precommit`** (checklist, Go version bumps). Also for Go version bumps, dependency/import changes and performance work. This applies to all agents and subagents.
 
+# TypeScript Projects
+
+Before any TypeScript work — writing, editing, reviewing or designing code, tsconfig/package.json setup, or a TypeScript version upgrade: `typescript-guidelines`. This applies to all agents and subagents.
+
 # Dockerfiles
 
 Before creating, changing, building or committing a Dockerfile / container image: use the `docker-images` skill. This applies to all agents and subagents. **Always build and test Docker images before committing.**
