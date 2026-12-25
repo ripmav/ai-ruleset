@@ -75,6 +75,13 @@
       ]
     },
     {
+      "name": "typescript-testing",
+      "version": "a42de5495df2",
+      "files": [
+        "SKILL.md"
+      ]
+    },
+    {
       "name": "writing-skills",
       "version": "d0f95486a8a6",
       "files": [

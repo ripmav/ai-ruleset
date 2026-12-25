@@ -82,7 +82,12 @@ Use these skills (they are the single source of the Go rules):
 
 # TypeScript Projects
 
-Before any TypeScript work — writing, editing, reviewing or designing code, tsconfig/package.json setup, or a TypeScript version upgrade: `typescript-guidelines`. This applies to all agents and subagents.
+Use these skills (they are the single source of the TypeScript rules):
+
+- Before any TypeScript work — writing, editing, reviewing or designing code, tsconfig/package.json setup, or a TypeScript version upgrade: `typescript-guidelines`.
+- When writing, changing or running TypeScript tests: `typescript-testing`.
+
+This applies to all agents and subagents.
 
 # Dockerfiles
 

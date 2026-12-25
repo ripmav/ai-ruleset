@@ -9,7 +9,7 @@
     {
       "name": "ai-ruleset",
       "source": "./",
-      "description": "Task-specific rules as Agent Skills: dev cycle, Go guidelines/testing/pre-commit, TypeScript guidelines, Docker images, stacked PRs, skill authoring.",
+      "description": "Task-specific rules as Agent Skills: dev cycle, Go guidelines/testing/pre-commit, TypeScript guidelines/testing, Docker images, stacked PRs, skill authoring.",
       "keywords": ["skills", "rules", "go", "typescript", "docker", "agents", "workflow"]
     }
   ]

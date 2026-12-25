@@ -1,7 +1,7 @@
 {
   "name": "@ripmav/ai-ruleset",
   "version": "0.4.0",
-  "description": "Task-specific rules for AI coding agents as Agent Skills: dev cycle, Go guidelines/testing/pre-commit, TypeScript guidelines, Docker images, stacked PRs, skill authoring — plus a Pi extension (cjk-guard) enforcing East Asian script correction.",
+  "description": "Task-specific rules for AI coding agents as Agent Skills: dev cycle, Go guidelines/testing/pre-commit, TypeScript guidelines/testing, Docker images, stacked PRs, skill authoring — plus a Pi extension (cjk-guard) enforcing East Asian script correction.",
   "keywords": [
     "pi-package",
     "skills",
