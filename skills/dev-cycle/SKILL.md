@@ -145,6 +145,10 @@ PR open (**never merged** — user gate) + **all** CI checks of the PR green + l
 ## Standing rules
 
 - **NEVER merge a PR.** The user is the only merge gate.
+- **Comments follow `compact-comments`** in every phase: default is no comment; a comment
+  earns its place only with a reason, constraint, surprise or reference the code cannot
+  show; no step narration. The implementer and fix-round briefs carry the rule inline so
+  subagents apply it even without the skill file.
 - One task = one branch/PR; stacked work → `stacked-prs` skill.
 - Attribution footer: check the model via `env` (e.g. `PI_*`) — **never assume**.
 - Task-log entry per cycle phase, if the project keeps a log.

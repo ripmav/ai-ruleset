@@ -62,6 +62,25 @@ opencode both read globally. New skills appear automatically.
   legacy links — pi reads both directories, so leftovers would load every
   skill twice.
 
+### Pi — subagent skill grants (per profile)
+
+`@howarewoo/pi-subagents` inherits skills automatically for the `general`
+profile only. Every other role (`implementation`, `review`, `scout`, custom
+profiles) needs explicit grants — absolute `SKILL.md` paths in
+`~/.pi/agent/delegation.json` — and a granted file that does not exist fails
+the spawn. After adding or removing a skill (once synced), regenerate the
+lists with:
+
+```
+scripts/grant-skills.sh            # implementation + review (default)
+scripts/grant-skills.sh scout      # more profiles as arguments
+```
+
+It rewrites the `skills` lists from `skills/` (skipping skills not deployed to
+`~/.agents/skills` yet, with a warning), keeps every other config key, and is
+idempotent. `general` is never granted: an explicit list would override its
+automatic inheritance.
+
 ### OpenCode — HTTP catalog (central, no install)
 
 An OpenCode project can also load the skills straight from GitHub — no clone,

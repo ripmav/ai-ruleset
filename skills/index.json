@@ -2,14 +2,14 @@
   "skills": [
     {
       "name": "compact-comments",
-      "version": "9c0e1544a8bb",
+      "version": "e6a5e9f63cf6",
       "files": [
         "SKILL.md"
       ]
     },
     {
       "name": "dev-cycle",
-      "version": "e9518ac03fd6",
+      "version": "5e91ce5e9900",
       "files": [
         "SKILL.md",
         "references/briefs/bug-review.md",
