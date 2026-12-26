@@ -43,4 +43,10 @@ Acceptance criteria:
 - **NEVER merge.** Never push to {base-branch} directly.
 - Do not touch other worktrees/branches of this repo.
 - {project rules, e.g. standard-library first, no new deps}
+- **Comments — compact-comments:** default is no comment. A comment earns its place only
+  with a reason, constraint, surprise or reference the code cannot show — shortest wording,
+  keeping every ticket ID and link. Step narration (`// collapse runs`) restates the code:
+  do not write it; rename a variable or extract a named function instead. Doc comment on
+  exported identifiers: one sentence starting with the name, plus any caller contract.
+  If the `compact-comments` skill file is available, read and apply it.
 - Keep temp artifacts out of the repo; clean up what you created.

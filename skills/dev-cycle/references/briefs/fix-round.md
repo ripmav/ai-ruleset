@@ -25,3 +25,8 @@ commits, do not rebase or rewrite history.
 Same as the original implementer brief: **NEVER merge**, no scope beyond the findings
 (a fix round fixes the findings — new features are a new task), do not touch other
 worktrees/branches, keep temp artifacts out of the repo and clean them up.
+
+Comments follow **compact-comments**: default is no comment; a comment earns its place
+only with a reason, constraint, surprise or reference the code cannot show; no step
+narration; doc comment on exported identifiers is one sentence starting with the name
+plus any caller contract.
