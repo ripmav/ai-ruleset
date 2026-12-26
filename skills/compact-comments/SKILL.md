@@ -1,11 +1,29 @@
 ---
 name: compact-comments
-description: Use when writing or editing code that contains comments, or when asked to compact, shorten, tidy or clean up comments, remove redundant or obvious comments, or when comments restate the code.
+description: Use when writing, editing or reviewing any code — every comment you write or keep must comply — or when asked to compact, shorten, tidy or clean up comments, when comments restate the code, or when comments contradict it.
 ---
 
 # Compact comments
 
 A comment holds only what the code cannot show: a reason, a constraint, a surprise, a reference.
+
+## Writing a new comment
+
+Default: write no comment. A comment earns its place only with a reason, a
+constraint, a surprise or a reference the code cannot show — then write the
+shortest wording that keeps every ticket ID and link.
+
+Step narration (`// collapse the runs`, `// trim hyphens`) restates the code:
+write no comment. If a step is hard to follow, rename a variable or extract a
+named function instead. Doc comments follow the table below.
+
+```typescript
+// Restatement — the regex shows it; write no comment:
+.replace(/[^a-z0-9]+/g, '-') // collapse runs into hyphens
+
+// Earns its place — a constraint the code cannot show:
+.replace(/[^a-z0-9]+/g, '-') // feeds #142: slug must stay ASCII for the legacy CDN
+```
 
 ## Scope
 
